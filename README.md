@@ -46,3 +46,5 @@ execute_url(localhost)
 ## Notes
 
 Scout is for high-trust local developer use.
+
+The planned listener pattern, where one `agy` takes Scout asks and starts its own instances, is in [docs/listener.md](docs/listener.md).
