@@ -35,6 +35,6 @@ Each input line starts one turn in the same conversation:
 {"event":"user","message":{"role":"user","content":"<the ask>"}}
 ```
 
-The full design, and its parity with Scout's T3 Orchestrator adapter, is in
+The full design is in
 Scout's
 [`docs/antigravity-listener.md`](https://github.com/openscout-app/scout/blob/main/docs/antigravity-listener.md).
