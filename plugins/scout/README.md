@@ -1,6 +1,6 @@
 # Scout Plugin for Antigravity
 
-Bundles Scout's always-on `/swarm` preferences, the `scout` coordination skill, the `scout-liaison` subagent, and the `scout` MCP launcher into one Antigravity plugin (`~/.gemini/config/plugins/scout/`).
+Bundles Scout's always-on `/swarm` preferences, the `scout` coordination skill, the `scout-liaison` subagent, the `scout-worker` main agent, and the `scout` MCP launcher into one Antigravity plugin (`~/.gemini/config/plugins/scout/`).
 
 ## Zero-Prompt, Zero-Stop Permission Grants
 
@@ -10,7 +10,6 @@ Add the following **Allow** grants in Antigravity (**Settings > Permissions** or
 | --- | --- |
 | `mcp(scout/*)` | Auto-approves all Scout MCP tools (`ask`, `invocations_wait`, `show`, `agents_search`, `hosts_list`, `whoami`, `reply`). |
 | `command(scout)` | Auto-approves `scout <subcommand> ...` inside the terminal sandbox. |
-| `unsandboxed(scout)` | Auto-approves `scout <subcommand> ...` when run outside the sandbox. |
 | `read_file(~/.openscout)` | Feeds `~/.openscout` (such as `crew.json`) into the sandbox read allowlist. |
 | `read_file(~/.local/state/openscout)` | Feeds local derived state into the sandbox read allowlist. |
 | `read_file(~/Library/Application Support/OpenScout)` | Feeds macOS Scout support metadata into the sandbox read allowlist. |

@@ -36,7 +36,7 @@ syntax lives in the places below.
 
 - **Top-level sessions & coordinator**: Use connected Scout MCP tools (`ask`, `invocations_wait` with `timeoutSeconds: 90`, `invocations_get`, `agents_search`, `hosts_list`, `show`, `whoami`, `reply`) or the `scout` CLI.
 - **`/swarm` workers (`swarm{action: "add"}`)**: Antigravity `/swarm` workers run with an empty MCP allowlist (`call_mcp_tool` is unavailable). Inside a `/swarm` worker, run the `scout` CLI directly (`scout ask ...`, `scout wait ...`, `scout show ...`, `scout hosts`, `scout who`, `scout search ...`), or have the `/swarm` coordinator dispatch MCP `ask` calls and post the flight receipt + verbatim reply onto the swarm board.
-- **Zero-stop command shapes**: Always start CLI invocations directly with `scout <subcommand>` and literal flags (`--project /abs/path`, `--prompt-file /abs/path/brief.md`). Never wrap `scout` in `cd &&`, `env`, `timeout`, `$(...)`, or `$VAR` expansions so `command(scout)` and `unsandboxed(scout)` permission grants auto-approve with zero stops.
+- **Zero-stop command shapes**: Always start CLI invocations directly with `scout <subcommand>` and literal flags (`--project /abs/path`, `--prompt-file /abs/path/brief.md`). Never wrap `scout` in `cd &&`, `env`, `timeout`, `$(...)`, or `$VAR` expansions so the `command(scout)` permission grant auto-approves with zero stops.
 - **Specialist pairing**: Combine native `/swarm` model pins (e.g., `claude-opus-5-5-high` for **Opus**) with Scout flights to external harnesses and models (e.g., `scout ask --project <path> --harness codex --model gpt-6-astra --reasoning-effort high` for **Astra**, or `--profile fable|kimi|grok|opus`, `--role <slot>`, `--on <host>`).
 
 ## Rules the help text won't tell you

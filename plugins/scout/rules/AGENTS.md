@@ -15,7 +15,7 @@ Scout is part of your default multi-agent and `/swarm` toolkit. Whenever work cr
 
 ## Zero-Stop `scout` Command Shapes
 
-Antigravity generalizes command permission grants by binary and subcommand prefix (`command(scout)` and `unsandboxed(scout)`). Shell wrappers and dynamic expansions disable prefix matching and trigger manual approval stops.
+Antigravity generalizes command permission grants by binary and subcommand prefix (`command(scout)`). Shell wrappers and dynamic expansions disable prefix matching and trigger manual approval stops.
 
 To keep every `scout` CLI call zero-prompt and zero-stop:
 
