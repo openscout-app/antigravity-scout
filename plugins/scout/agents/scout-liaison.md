@@ -1,6 +1,6 @@
 ---
 name: scout-liaison
-description: Delegates tasks, reviews, and cross-host asks to Scout agents, launch profiles (Astra, Opus, Fable, Kimi, Grok), and mesh machines, returning durable flight receipts and verbatim replies.
+description: Delegates tasks, reviews, and cross-host asks to Scout agents, launch profiles (Opus, Fable, Kimi, Grok), and mesh machines, returning durable flight receipts and verbatim replies.
 subagent: true
 mainAgent: false
 tools: [read_file, write_file, run_command, manage_task]

@@ -4,8 +4,8 @@ description: >
   Use Scout to ask an agent for work, deliver an FYI, search past harness
   sessions, reach the operator, publish visual progress with show, or continue a
   flight — including from Antigravity /swarm sessions and subagents. Load this
-  skill whenever the user wants to message or ask another agent (such as Astra,
-  Opus, Fable, Kimi, or Grok), ping or question the operator, find prior
+  skill whenever the user wants to message or ask another agent (such as the
+  Opus, Fable, Kimi, or Grok launch profiles), ping or question the operator, find prior
   Codex/Claude/Kimi/Antigravity session work, hand off or fan out work, continue
   a Scout flight/ref/session, route by project, harness, or machine, or put an
   agent on another machine ("on <host>"). Prefer connected Scout MCP tools in
@@ -37,7 +37,7 @@ syntax lives in the places below.
 - **Top-level sessions & coordinator**: Use connected Scout MCP tools (`ask`, `invocations_wait` with `timeoutSeconds: 90`, `invocations_get`, `agents_search`, `hosts_list`, `show`, `whoami`, `reply`) or the `scout` CLI.
 - **`/swarm` workers (`swarm{action: "add"}`)**: Antigravity `/swarm` workers run with an empty MCP allowlist (`call_mcp_tool` is unavailable). Inside a `/swarm` worker, run the `scout` CLI directly (`scout ask ...`, `scout wait ...`, `scout show ...`, `scout hosts`, `scout who`, `scout search ...`), or have the `/swarm` coordinator dispatch MCP `ask` calls and post the flight receipt + verbatim reply onto the swarm board.
 - **Zero-stop command shapes**: Always start CLI invocations directly with `scout <subcommand>` and literal flags (`--project /abs/path`, `--prompt-file /abs/path/brief.md`). Never wrap `scout` in `cd &&`, `env`, `timeout`, `$(...)`, or `$VAR` expansions so the `command(scout)` permission grant auto-approves with zero stops.
-- **Specialist pairing**: Combine native `/swarm` model pins (e.g., `claude-opus-5-5-high` for **Opus**) with Scout flights to external harnesses and models (e.g., `scout ask --project <path> --harness codex --model gpt-6-astra --reasoning-effort high` for **Astra**, or `--profile fable|kimi|grok|opus`, `--role <slot>`, `--on <host>`).
+- **Pairing with other harnesses**: Combine native `/swarm` model pins with Scout flights to other harnesses and models (e.g., `scout ask --project <path> --harness codex --model <model>`, or `--profile fable|kimi|grok|opus`, `--role <slot>`, `--on <host>`).
 
 ## Rules the help text won't tell you
 

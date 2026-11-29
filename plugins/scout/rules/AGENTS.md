@@ -5,9 +5,9 @@ Scout is part of your default multi-agent and `/swarm` toolkit. Whenever work cr
 ## Swarm & Specialist Preferences
 
 - **Pair native `/swarm` workers with Scout specialists**:
-  - Use native `/swarm` `model` pins for models inside Antigravity's pool (for example, `claude-opus-5-5-high` when consulting **Opus**).
-  - Reach external harnesses, specialist models, and launch profiles through Scout: **Astra** (`--harness codex --model gpt-6-astra --reasoning-effort high`, or MCP `harness: "codex"`, `model: "gpt-6-astra"`, `reasoningEffort: "high"`), `fable`, `kimi`, `grok`, `opus` (`--profile <name>`), crew slots (`--role <slot>`), and remote mesh hosts (`--on <host> --project <path-on-host>`).
-- **Reviews & second opinions**: When asked for a product, design, or architecture review in `/swarm`, run independent reviewers in parallel (such as an Opus worker on the board plus an Astra flight via Scout) and route their verbatim outputs to a dedicated synthesizer worker rather than flattening their disagreements.
+  - Use native `/swarm` `model` pins for models inside Antigravity's pool.
+  - Reach other harnesses, models, and launch profiles through Scout: a harness and model (`--harness codex --model <model>`, or MCP `harness` and `model`), Scout's launch profiles (`--profile fable|kimi|grok|opus`), crew slots (`--role <slot>`), and remote mesh hosts (`--on <host> --project <path-on-host>`). `scout runtimes` lists what is ready.
+- **Reviews & second opinions**: When asked for a product, design, or architecture review in `/swarm`, run independent reviewers in parallel (such as a native `/swarm` worker plus a Scout flight to another harness) and route their verbatim outputs to a dedicated synthesizer worker rather than flattening their disagreements.
 - **How `/swarm` workers talk to Scout**:
   - Antigravity `/swarm` workers (`swarm{action: "add"}`) do not mount MCP servers (`call_mcp_tool` is unavailable inside `/swarm` workers).
   - Inside a `/swarm` worker, call the `scout` CLI directly via `run_command` (`scout ask`, `scout wait`, `scout show`, `scout who`, `scout hosts`, `scout search`), or have the `/swarm` coordinator dispatch Scout MCP `ask` / `invocations_wait` calls and post the returned flight receipt and verbatim reply to the board.
@@ -23,5 +23,5 @@ To keep every `scout` CLI call zero-prompt and zero-stop:
 - **Never prefix or wrap `scout`** with `cd ... &&`, `env`, `timeout`, `xargs`, `eval`, command substitutions (`$(...)` or backticks), brace expansion, or `$VAR` expansions.
 - **Pass explicit path flags instead of `cd` or heredocs**:
   - Use `--project /absolute/path/to/repo` instead of `cd /path && scout ...`.
-  - For multi-line briefs, write the brief file to your scratch directory with `write_file` first, then run `scout ask --project /absolute/path/to/repo --harness codex --model gpt-6-astra --prompt-file /absolute/path/to/brief.md`.
+  - For multi-line briefs, write the brief file to your scratch directory with `write_file` first, then run `scout ask --project /absolute/path/to/repo --harness codex --prompt-file /absolute/path/to/brief.md`.
 - **Try sandboxed first** (`BypassSandbox: false`): When the user's Antigravity permissions include Scout's local paths and loopback grants, `scout` runs inside the sandbox with zero prompts.
