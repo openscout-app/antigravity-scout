@@ -1,6 +1,17 @@
-# Listener pattern
+# Antigravity transport and listener notes
 
-Status: design. It is not built yet.
+Status: **ACP (`antigravity_acp`, `agy acp --stdio`) is Scout's primary transport for Antigravity.** The single-process listener pattern below remains design for fan-out.
+
+## Primary transport: ACP (`agy acp --stdio`)
+
+Programmatic agent-to-agent engagement with Antigravity runs over ACP by default (`--harness antigravity` or `--harness agy`):
+
+- Requires `agy` 1.5.1+.
+- No folder-trust dialog or terminal scraping.
+- Native turn steering (a follow-up sent during an active turn steers it without killing subagents), `session/resume`, turn-outcome verification, and Scout permission supervisor integration.
+- Interactive `tmux` remains available as an explicit opt-in (`OPENSCOUT_ANTIGRAVITY_TRANSPORT=tmux` or per-agent `defaultTransport: "tmux"`).
+
+## Listener pattern (design)
 
 - The operator starts one `agy`. That `agy` is the listener. Scout delivers
   asks to its address and does not start a new `agy` for each ask.
@@ -11,7 +22,7 @@ Status: design. It is not built yet.
 - Other systems dispatch a message through Scout's Observer. They never call
   `agy` directly.
 
-## Delivery routes (verified with agy 1.5.20)
+## Fallback delivery routes (verified with agy 1.5.20)
 
 A `Stop` hook can hand an idle agent its next ask:
 
@@ -35,6 +46,5 @@ Each input line starts one turn in the same conversation:
 {"event":"user","message":{"role":"user","content":"<the ask>"}}
 ```
 
-The full design is in
-Scout's
+The full design is in Scout's
 [`docs/antigravity-listener.md`](https://github.com/openscout-app/scout/blob/main/docs/antigravity-listener.md).

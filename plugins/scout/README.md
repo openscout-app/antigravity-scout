@@ -1,6 +1,24 @@
 # Scout Plugin for Antigravity
 
-Bundles Scout's always-on `/swarm` preferences, the `scout` coordination skill, the `scout-liaison` subagent, and the `scout` MCP launcher into one Antigravity plugin (`~/.gemini/config/plugins/scout/`).
+Bundles Scout's always-on ACP and `/swarm` rules, the `scout` coordination skill, the `scout-liaison` subagent, and the `scout` MCP launcher into one Antigravity plugin (`~/.gemini/config/plugins/scout/`).
+
+## Quick Start
+
+1. Make sure Scout is set up locally:
+
+   ```bash
+   bun add -g @openscout/scout
+   scout setup
+   scout up
+   ```
+
+2. Verify Antigravity is on `1.5.1` or newer for ACP (`agy --version`) and signed in (`agy acp --login` if needed).
+3. Add the Zero-Stop Permission Grants below in Antigravity (`/permissions` or **Settings > Permissions**).
+4. Run a first ask in plain language or check `scout status` / `scout runtimes`.
+
+## Antigravity ACP
+
+Scout engages Antigravity programmatically over ACP (`agy acp --stdio`) by default whenever any agent or operator targets `--harness antigravity` (or `--harness agy`). ACP provides native turn steering, `session/resume`, and clean execution without terminal scraping or folder-trust dialogs. Interactive `tmux` stays available as an explicit opt-in via `OPENSCOUT_ANTIGRAVITY_TRANSPORT=tmux`.
 
 ## Zero-Prompt, Zero-Stop Permission Grants
 
@@ -18,4 +36,4 @@ Add the following **Allow** grants in Antigravity (**Settings > Permissions** or
 | `execute_url(127.0.0.1)` | Lets the browser subagent open local Scout web and `/embed/view` previews without origin prompts. |
 | `execute_url(localhost)` | Lets the browser subagent interact with `localhost` previews without origin prompts. |
 
-> **Note on duplicate MCP entries**: If `scout` is already configured in your global `~/.gemini/config/mcp_config.json`, omit `mcp_config.json` from `~/.gemini/config/plugins/scout/` (or remove the duplicate entry from global `mcp_config.json`) since MCP server names share one global namespace in Antigravity.
+> **Note on duplicate MCP entries**: If `scout` is already configured in your global `~/.gemini/config/mcp_config.json`, omit `mcp_config.json` from `~/.gemini/config/plugins/scout/` (or remove the duplicate entry from global `mcp_config.json`) since MCP server names share one global namespace in Antigravity. Using `scripts/install.mjs` from `openscout-app/antigravity-scout` handles this deduplication automatically.

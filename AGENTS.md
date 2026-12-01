@@ -1,35 +1,41 @@
 # Scout for Antigravity
 
-This repository is the Google Antigravity plugin for Scout. It is public. The
-plugin is named `scout`. It bundles Scout's always-on `/swarm` preferences, the
-`scout` coordination skill, the `scout-liaison` subagent, and the Scout MCP
-launcher.
+This repository is the Google Antigravity plugin, installer, and readiness
+tooling for Scout. It is public. The plugin is named `scout`. It bundles
+Scout's always-on ACP and `/swarm` rules, the `scout` coordination skill, the
+`scout-liaison` subagent, and the Scout MCP launcher.
 
 ## Where work goes
 
 - The plugin invokes `scout` and `scout mcp`. It carries no runtime code and no
   tool implementations.
-- Behavior that every harness needs goes to the core repository,
-  `openscout-app/scout`. Land it there first, then use it here.
+- Behavior that every harness needs — including the `antigravity-acp` adapter —
+  goes to the core repository, `openscout-app/scout`. Land it there first, then
+  document or wire it here.
 - Behavior specific to Antigravity goes here: `plugin.json`, `rules/AGENTS.md`,
-  `agents/scout-liaison.md`, `mcp_config.json`, and the zero-stop permission
-  grants guide.
+  `agents/scout-liaison.md`, `mcp_config.json`, `scripts/install.mjs`, the
+  zero-stop permission grants guide, and `docs/index.html`.
 
 | Path | Holds |
 | --- | --- |
 | `plugins/scout/plugin.json` | Antigravity plugin manifest |
-| `plugins/scout/rules/AGENTS.md` | Always-on `/swarm`, specialist pairing, and prefix-safe CLI rules |
+| `plugins/scout/rules/AGENTS.md` | Always-on ACP, `/swarm`, specialist pairing, and prefix-safe CLI rules |
 | `plugins/scout/skills/scout/SKILL.md` | The Scout coordination skill |
 | `plugins/scout/agents/scout-liaison.md` | Dedicated Scout liaison subagent |
 | `plugins/scout/mcp_config.json` | Starts `scout mcp` |
 | `plugins/scout/scripts/run-scout-mcp.sh` | Resolves `scout` and workspace cwd |
+| `scripts/install.mjs` | Global/project installer, MCP deduplication, and `--doctor` checks |
+| `scripts/install.test.mjs` | Installer and doctor unit tests |
+| `docs/index.html` | GitHub Pages landing page |
+| `docs/listener.md` | Antigravity ACP transport summary and listener design notes |
 
 ## Rules
 
 - Keep `plugin.json` strictly to supported Antigravity manifest fields (`name`,
   `displayName`, `version`, `description`, `logo`, `suggestedPrompts`, `author`,
   `homepage`, `repository`, `disabled`).
-- The skill names only tools and flags that `scout` and `scout mcp` serve.
+- The skill and rules name only tools, flags, and shipped launch profiles
+  (`opus`, `fable`, `kimi`, `grok`) that `scout` and `scout mcp` serve.
 - Scout is for high-trust local developer use. Do not claim enterprise,
   compliance, or multi-tenant readiness.
 - This repository is public. Do not commit local paths, host names, private
@@ -39,8 +45,9 @@ launcher.
 
 Before opening a pull request:
 
-- `bash -n plugins/scout/scripts/run-scout-mcp.sh`
-- `python3 -m json.tool` on every JSON manifest (`plugin.json`, `mcp_config.json`)
+- `bun run check` (`node --check scripts/install.mjs`, `node --test scripts/install.test.mjs`, `bash -n plugins/scout/scripts/run-scout-mcp.sh`)
+- `agy plugin validate plugins/scout --strict`
+- `python3 -m json.tool` on every JSON manifest (`package.json`, `plugins/scout/plugin.json`, `plugins/scout/mcp_config.json`)
 
 ## Commits and pull requests
 

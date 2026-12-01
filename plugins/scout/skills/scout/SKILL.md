@@ -34,10 +34,12 @@ syntax lives in the places below.
 
 ## Antigravity & `/swarm` integration
 
+- **ACP is the primary Antigravity transport**: Asking an Antigravity agent (`--harness antigravity` or `--harness agy`) runs over `agy acp --stdio` by default (requires `agy` 1.5.1+). ACP supports native turn steering, `session/resume`, and clean headless execution without folder-trust prompts. Use `OPENSCOUT_ANTIGRAVITY_TRANSPORT=tmux` only when an interactive tmux pane is explicitly requested.
 - **Top-level sessions & coordinator**: Use connected Scout MCP tools (`ask`, `invocations_wait` with `timeoutSeconds: 90`, `invocations_get`, `agents_search`, `hosts_list`, `show`, `whoami`, `reply`) or the `scout` CLI.
 - **`/swarm` workers (`swarm{action: "add"}`)**: Antigravity `/swarm` workers run with an empty MCP allowlist (`call_mcp_tool` is unavailable). Inside a `/swarm` worker, run the `scout` CLI directly (`scout ask ...`, `scout wait ...`, `scout show ...`, `scout hosts`, `scout who`, `scout search ...`), or have the `/swarm` coordinator dispatch MCP `ask` calls and post the flight receipt + verbatim reply onto the swarm board.
 - **Zero-stop command shapes**: Always start CLI invocations directly with `scout <subcommand>` and literal flags (`--project /abs/path`, `--prompt-file /abs/path/brief.md`). Never wrap `scout` in `cd &&`, `env`, `timeout`, `$(...)`, or `$VAR` expansions so the `command(scout)` permission grant auto-approves with zero stops.
-- **Pairing with other harnesses**: Combine native `/swarm` model pins with Scout flights to other harnesses and models (e.g., `scout ask --project <path> --harness codex --model <model>`, or `--profile fable|kimi|grok|opus`, `--role <slot>`, `--on <host>`).
+- **Pairing with other harnesses**: Combine native `/swarm` model pins with Scout flights to other harnesses and models (e.g., `scout ask --project <path> --harness codex --model <model>`, `--harness antigravity`, or `--profile fable|kimi|grok|opus`, `--role <slot>`, `--on <host>`).
+- **First-time check**: Run `scout status` and `scout runtimes` to confirm the local runtime is up and `antigravity` is ready over ACP.
 
 ## Rules the help text won't tell you
 
