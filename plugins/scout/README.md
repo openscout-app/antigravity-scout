@@ -1,6 +1,6 @@
 # Scout Plugin for Antigravity
 
-Bundles Scout's always-on ACP and `/swarm` rules, the `scout` coordination skill, the `scout-liaison` subagent, and the `scout` MCP launcher into one Antigravity plugin (`~/.gemini/config/plugins/scout/`).
+Bundles Scout's always-on ACP and `/swarm` rules, the `scout` coordination skill, the `/show` publishing skill, the `scout-liaison` subagent, and the `scout` MCP launcher into one Antigravity plugin (`~/.gemini/config/plugins/scout/`).
 
 ## Quick Start
 
