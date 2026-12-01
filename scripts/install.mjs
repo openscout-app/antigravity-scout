@@ -25,7 +25,6 @@ export const RECOMMENDED_ALLOW_RULES = [
   "command(scout)",
   "read_file(~/.openscout)",
   "read_file(~/.local/state/openscout)",
-  "read_file(~/Library/Application Support/OpenScout)",
   "read_url(127.0.0.1)",
   "read_url(localhost)",
   "execute_url(127.0.0.1)",

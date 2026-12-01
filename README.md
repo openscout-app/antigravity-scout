@@ -9,9 +9,11 @@
 
 # Scout for Antigravity
 
-Connect Google Antigravity (`agy`) to every coding agent on your machine and mesh. Run Antigravity programmatically over **ACP** (`agy acp --stdio`) by default, pair native `/swarm` workers with Claude Code, Codex, and Scout launch profiles, and publish visual progress straight from chat with **`/show`**.
+**Antigravity, connected to every agent.**
 
-[openscout.app/agy](https://openscout.app/agy) · [Install](#install) · [ACP Transport](#acp-by-default) · [/swarm + Specialists](#swarm--scout-specialists) · [/show](#publish-with-show) · [Zero-Stop Permissions](#zero-stop-permissions)
+Run Google Antigravity (`agy`) over **ACP** (`agy acp --stdio`) by default, pair native `/swarm` workers with Claude Code, Codex, and Scout launch profiles, and publish visual reviews straight from chat with **`/show`**.
+
+[openscout.app/agy](https://openscout.app/agy) · [Install](#install) · [ACP Transport](#acp-by-default) · [/swarm + Specialists](#swarm--scout-specialists) · [/show](#publish-with-show) · [Permissions](#allow-rules)
 
 ```text
 Antigravity (agy 1.5.1+)
@@ -41,18 +43,18 @@ Verify Antigravity CLI `1.5.1` or newer is installed (`agy --version`) and signe
 
 ### 2. Install the Antigravity plugin
 
-**Direct install with `agy` (fastest):**
-
-```bash
-agy plugin install https://github.com/openscout-app/antigravity-scout/tree/main/plugins/scout
-```
-
-**Or use the installer script** (resolves your `scout` binary path, deduplicates global `~/.gemini/config/mcp_config.json`, supports project-scoped installs, and runs ACP readiness checks):
+**Recommended (resolves your `scout` binary path, deduplicates global `~/.gemini/config/mcp_config.json`, and verifies ACP readiness):**
 
 ```bash
 git clone https://github.com/openscout-app/antigravity-scout
 cd antigravity-scout
 bun run install:global
+```
+
+**Or install directly from the local clone with `agy`:**
+
+```bash
+agy plugin install ./plugins/scout
 ```
 
 Installer commands:
@@ -64,7 +66,7 @@ Installer commands:
 | `bun run install:project` | Installs into the current repo's `.agents/plugins/scout` |
 | `bun run doctor` | Verifies `agy` 1.5.1+, `scout`, Bun, plugin files, and MCP config |
 
-> MCP server names share one global namespace in Antigravity. `scripts/install.mjs` automatically omits the plugin's `mcp_config.json` when global `~/.gemini/config/mcp_config.json` already declares `scout`.
+> MCP server names share one global namespace in Antigravity. `scripts/install.mjs` automatically omits the plugin's `mcp_config.json` when global `~/.gemini/config/mcp_config.json` already declares `scout`. If you run `agy plugin install ./plugins/scout` directly and already have a global `scout` entry, remove one of the two.
 
 ## Three Everyday Workflows
 
@@ -108,16 +110,15 @@ Type `/show` (or `/show review`, `/show social`) in Antigravity to bundle local 
 | `plugins/scout/mcp_config.json` | Connects Antigravity to `scout mcp` |
 | `scripts/install.mjs` | Global/project installer, MCP deduplicator, and ACP doctor |
 
-## Zero-Stop Permissions
+## Allow Rules
 
-Add these **Allow** rules in Antigravity **Settings > Permissions** (or `/permissions` in `agy`) so top-level sessions, subagents, and `/swarm` workers coordinate without manual approval stops:
+Add these **Allow** rules once in Antigravity **Settings > Permissions** (or `/permissions` in `agy`) so top-level sessions, subagents, and `/swarm` workers coordinate without manual approval stops:
 
 ```text
 mcp(scout/*)
 command(scout)
 read_file(~/.openscout)
 read_file(~/.local/state/openscout)
-read_file(~/Library/Application Support/OpenScout)
 read_url(127.0.0.1)
 read_url(localhost)
 execute_url(127.0.0.1)

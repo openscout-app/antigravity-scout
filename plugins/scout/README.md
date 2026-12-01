@@ -30,7 +30,6 @@ Add the following **Allow** grants in Antigravity (**Settings > Permissions** or
 | `command(scout)` | Auto-approves `scout <subcommand> ...` inside the terminal sandbox. |
 | `read_file(~/.openscout)` | Feeds `~/.openscout` (such as `crew.json`) into the sandbox read allowlist. |
 | `read_file(~/.local/state/openscout)` | Feeds local derived state into the sandbox read allowlist. |
-| `read_file(~/Library/Application Support/OpenScout)` | Feeds macOS Scout support metadata into the sandbox read allowlist. |
 | `read_url(127.0.0.1)` | Allows sandboxed `scout` CLI calls to reach the local Scout runtime (`127.0.0.1:43110`). |
 | `read_url(localhost)` | Allows sandboxed localhost health and runtime checks. |
 | `execute_url(127.0.0.1)` | Lets the browser subagent open local Scout web and `/embed/view` previews without origin prompts. |
