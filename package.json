@@ -1,0 +1,15 @@
+{
+  "name": "antigravity-scout",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Google Antigravity plugin, installer, and readiness checks for OpenScout.",
+  "scripts": {
+    "install:global": "node scripts/install.mjs --global",
+    "install:project": "node scripts/install.mjs --project .",
+    "doctor": "node scripts/install.mjs --doctor",
+    "validate": "agy plugin validate plugins/scout --strict",
+    "check": "node --check scripts/install.mjs && node --test scripts/install.test.mjs && bash -n plugins/scout/scripts/run-scout-mcp.sh"
+  }
+}

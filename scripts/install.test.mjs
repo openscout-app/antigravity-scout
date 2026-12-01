@@ -1,0 +1,181 @@
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+
+import {
+  DEFAULT_PLUGIN_SOURCE,
+  installAntigravityScout,
+  isAcpVersionSupported,
+  parseArgs,
+  parseSemver,
+  runDoctor,
+} from "./install.mjs";
+
+function makeTempDir(prefix) {
+  return mkdtempSync(join(tmpdir(), prefix));
+}
+
+test("parseSemver and isAcpVersionSupported enforce agy 1.5.1+ for ACP", () => {
+  assert.deepEqual(parseSemver("agy 1.5.20"), [1, 5, 20]);
+  assert.equal(isAcpVersionSupported("agy 1.5.1"), true);
+  assert.equal(isAcpVersionSupported("1.5.20"), true);
+  assert.equal(isAcpVersionSupported("2.0.0"), true);
+  assert.equal(isAcpVersionSupported("agy 1.5.0"), false);
+  assert.equal(isAcpVersionSupported("1.4.9"), false);
+  assert.equal(isAcpVersionSupported(null), false);
+});
+
+test("parseArgs parses global, project, doctor, dry-run, and keep-plugin-mcp flags", () => {
+  assert.deepEqual(parseArgs([]), {
+    dryRun: false,
+    doctor: false,
+    keepPluginMcp: false,
+    scope: "global",
+    projectPath: null,
+  });
+
+  assert.deepEqual(parseArgs(["--project", "/tmp/demo", "--dry-run", "--keep-plugin-mcp"]), {
+    dryRun: true,
+    doctor: false,
+    keepPluginMcp: true,
+    scope: "project",
+    projectPath: "/tmp/demo",
+  });
+
+  assert.deepEqual(parseArgs(["--doctor"]), {
+    dryRun: false,
+    doctor: true,
+    keepPluginMcp: false,
+    scope: "global",
+    projectPath: null,
+  });
+});
+
+test("global install copies plugin files and writes mcp_config.json when global config has no scout entry", () => {
+  const home = makeTempDir("agy-scout-home-");
+  try {
+    const result = installAntigravityScout({
+      home,
+      sourceDir: DEFAULT_PLUGIN_SOURCE,
+      launch: { command: "/usr/local/bin/scout", args: ["mcp"] },
+    });
+
+    assert.equal(result.status, "installed");
+    assert.equal(result.writePluginMcp, true);
+    assert.equal(existsSync(join(result.targetDir, "plugin.json")), true);
+    assert.equal(existsSync(join(result.targetDir, "rules", "AGENTS.md")), true);
+    assert.equal(existsSync(join(result.targetDir, "skills", "scout", "SKILL.md")), true);
+    assert.equal(existsSync(join(result.targetDir, "agents", "scout-liaison.md")), true);
+
+    const mcp = JSON.parse(readFileSync(join(result.targetDir, "mcp_config.json"), "utf8"));
+    assert.deepEqual(mcp, {
+      mcpServers: {
+        scout: {
+          command: "/usr/local/bin/scout",
+          args: ["mcp"],
+        },
+      },
+    });
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("global install omits plugin mcp_config.json when global ~/.gemini/config/mcp_config.json already declares scout", () => {
+  const home = makeTempDir("agy-scout-dedupe-");
+  try {
+    const configDir = join(home, ".gemini", "config");
+    mkdirSync(configDir, { recursive: true });
+    writeFileSync(
+      join(configDir, "mcp_config.json"),
+      JSON.stringify({ mcpServers: { scout: { command: "scout", args: ["mcp"] } } }, null, 2),
+    );
+
+    const result = installAntigravityScout({
+      home,
+      sourceDir: DEFAULT_PLUGIN_SOURCE,
+      launch: { command: "scout", args: ["mcp"] },
+    });
+
+    assert.equal(result.status, "installed");
+    assert.equal(result.globalMcpHasScout, true);
+    assert.equal(result.writePluginMcp, false);
+    assert.equal(existsSync(join(result.targetDir, "plugin.json")), true);
+    assert.equal(existsSync(join(result.targetDir, "mcp_config.json")), false);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("project install writes into <project>/.agents/plugins/scout and dry-run does not touch disk", () => {
+  const root = makeTempDir("agy-scout-project-");
+  const home = join(root, "home");
+  const project = join(root, "repo");
+  mkdirSync(home, { recursive: true });
+  mkdirSync(project, { recursive: true });
+
+  try {
+    const dry = installAntigravityScout({
+      home,
+      scope: "project",
+      projectPath: project,
+      dryRun: true,
+      launch: { command: "scout", args: ["mcp"] },
+    });
+    assert.equal(dry.status, "would_install");
+    assert.equal(existsSync(dry.targetDir), false);
+
+    const real = installAntigravityScout({
+      home,
+      scope: "project",
+      projectPath: project,
+      launch: { command: "scout", args: ["mcp"] },
+    });
+    assert.equal(real.status, "installed");
+    assert.equal(real.targetDir, join(project, ".agents", "plugins", "scout"));
+    assert.equal(existsSync(join(real.targetDir, "plugin.json")), true);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("runDoctor reports healthy ACP setup and flags duplicate MCP entries", () => {
+  const home = makeTempDir("agy-scout-doctor-");
+  try {
+    installAntigravityScout({
+      home,
+      sourceDir: DEFAULT_PLUGIN_SOURCE,
+      launch: { command: "/usr/local/bin/scout", args: ["mcp"] },
+    });
+
+    const healthy = runDoctor({
+      home,
+      resolveBin: (names) => `/usr/local/bin/${names[0]}`,
+      readVersion: (bin) => {
+        if (bin.endsWith("/agy")) return "agy 1.5.20";
+        if (bin.endsWith("/bun")) return "1.4.4";
+        return "0.6.2";
+      },
+    });
+    assert.equal(healthy.ok, true);
+
+    const configDir = join(home, ".gemini", "config");
+    writeFileSync(
+      join(configDir, "mcp_config.json"),
+      JSON.stringify({ mcpServers: { scout: { command: "scout", args: ["mcp"] } } }, null, 2),
+    );
+    const duplicate = runDoctor({
+      home,
+      resolveBin: (names) => `/usr/local/bin/${names[0]}`,
+      readVersion: (bin) => (bin.endsWith("/agy") ? "agy 1.5.20" : "1.4.4"),
+    });
+    assert.equal(duplicate.ok, false);
+    const mcpCheck = duplicate.checks.find((entry) => entry.name === "mcp");
+    assert.equal(mcpCheck?.ok, false);
+    assert.match(mcpCheck?.detail ?? "", /Duplicate scout MCP entry/);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});

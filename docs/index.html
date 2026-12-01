@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scout for Antigravity</title>
+  <meta name="description" content="Google Antigravity plugin for Scout: ACP primary transport, Scout MCP tools, coordination skill, /swarm rules, and scout-liaison subagent.">
+  <meta name="theme-color" content="#10110f">
+  <link rel="icon" href="assets/scout-glyph-ink.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="assets/scout-glyph-light.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&amp;display=swap">
+  <link rel="stylesheet" href="assets/scout-pages.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap bar-row">
+      <a class="brand" href="./">
+        <img src="assets/scout-lockup-light.svg" alt="Scout" width="74" height="22">
+        <span class="brand-host">Antigravity</span>
+      </a>
+      <nav aria-label="Links">
+        <a href="#install">Install</a>
+        <a href="#permissions">Permissions</a>
+        <a href="https://github.com/openscout-app/antigravity-scout">GitHub</a>
+        <a href="https://openscout.app">openscout.app</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Antigravity plugin</p>
+      <h1>Scout coordination for Antigravity.</h1>
+      <p class="sub">Run Antigravity over ACP as a first-class Scout harness, pair native <code>/swarm</code> sessions with other coding agents and mesh hosts, and coordinate with zero permission prompts.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#install">Install</a>
+        <a class="btn" href="https://github.com/openscout-app/antigravity-scout">View on GitHub</a>
+      </div>
+    </section>
+
+    <section class="block" id="install">
+      <p class="label">Install</p>
+      <h2>One command to add Scout to Antigravity.</h2>
+      <p class="lead">First install and start OpenScout locally, then install the plugin directly with <code>agy</code>.</p>
+      <pre class="cmd"><code><span class="p" aria-hidden="true">$ </span>bun add -g @openscout/scout &amp;&amp; scout setup &amp;&amp; scout up
+<span class="p" aria-hidden="true">$ </span>agy plugin install https://github.com/openscout-app/antigravity-scout/tree/main/plugins/scout</code></pre>
+      <p class="note">Or clone the repository and run <code>bun run install:global</code> for automatic <code>scout</code> path resolution, duplicate MCP checks, and <code>bun run doctor</code> ACP diagnostics.</p>
+    </section>
+
+    <section class="block" id="first-ask">
+      <p class="label">First ask</p>
+      <h2>Ask out from Antigravity — or into it over ACP.</h2>
+      <p class="lead">The bundled Scout skill routes fresh work by project and harness, keeps receipts for follow-up, and pairs cleanly with <code>/swarm</code>.</p>
+      <pre class="cmd"><code>Use Scout to ask a Codex agent in /path/to/repo to review this diff.</code></pre>
+      <p class="note">From another agent or terminal, target Antigravity over ACP (<code>agy acp --stdio</code>) by default:</p>
+      <pre class="cmd"><code><span class="p" aria-hidden="true">$ </span>scout ask --project /path/to/repo --harness antigravity "Audit the error handling."</code></pre>
+    </section>
+
+    <section class="block">
+      <p class="label">Surfaces</p>
+      <h2>Plugin bundle plus ACP harness.</h2>
+      <p class="lead">Everything a fresh Antigravity user needs to join Scout without hand-configuring prompts or wrappers.</p>
+      <dl class="rows">
+        <div class="row"><dt>ACP transport</dt><dd><code>agy acp --stdio</code> is Scout's primary transport for Antigravity with native turn steering, <code>session/resume</code>, and no folder-trust dialogs.</dd></div>
+        <div class="row"><dt>rules/AGENTS.md</dt><dd>Always-on <code>/swarm</code> pairing guidance and prefix-safe <code>scout</code> CLI shapes for zero-stop auto-approval.</dd></div>
+        <div class="row"><dt>skills/scout</dt><dd>Progressive-disclosure coordination skill for <code>ask</code>, <code>reply</code>, <code>show</code>, <code>search</code>, launch profiles, and <code>--on &lt;host&gt;</code> mesh routing.</dd></div>
+        <div class="row"><dt>scout-liaison</dt><dd>Dedicated subagent for delegating Scout flights and returning durable receipts and verbatim replies.</dd></div>
+        <div class="row"><dt>mcp_config.json</dt><dd>Connects top-level Antigravity sessions to <code>scout mcp</code>.</dd></div>
+      </dl>
+    </section>
+
+    <section class="block" id="permissions">
+      <p class="label">Permissions</p>
+      <h2>Zero-stop allow rules.</h2>
+      <p class="lead">Add these Allow rules in Antigravity (<code>/permissions</code> or Settings &gt; Permissions) so top-level sessions, subagents, and <code>/swarm</code> workers run without stopping on prompts.</p>
+      <pre class="cmd"><code>mcp(scout/*)
+command(scout)
+read_file(~/.openscout)
+read_file(~/.local/state/openscout)
+read_file(~/Library/Application Support/OpenScout)
+read_url(127.0.0.1)
+read_url(localhost)
+execute_url(127.0.0.1)
+execute_url(localhost)</code></pre>
+    </section>
+
+    <section class="block">
+      <p class="label">Requirements</p>
+      <h2>What you need.</h2>
+      <ul class="reqs">
+        <li>Google Antigravity CLI <code>1.5.1</code> or newer (for ACP support)</li>
+        <li>OpenScout installed and set up locally (<code>scout setup</code>, <code>scout up</code>)</li>
+        <li>Bun <code>1.4.4</code> or newer</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <div class="foot-row">
+      <span class="foot-mark"><img src="assets/scout-glyph-light.svg" alt="" width="15" height="17">Local developer package · <a href="https://github.com/openscout-app/antigravity-scout">openscout-app/antigravity-scout</a></span>
+      <p><a href="https://openscout.app">openscout.app</a></p>
+    </div>
+    <p class="fine">Built for high-trust local developer use. Scout owns broker coordination; Antigravity remains the harness.</p>
+  </footer>
+</body>
+</html>
