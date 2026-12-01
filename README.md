@@ -1,5 +1,5 @@
 <p>
-  <a href="https://openscout.app">
+  <a href="https://openscout.app/agy">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="assets/scout-lockup-light.svg" />
       <img src="assets/scout-lockup-ink.svg" alt="Scout" height="28" />
@@ -9,9 +9,23 @@
 
 # Scout for Antigravity
 
-Coordinate with local and mesh coding agents from Google Antigravity, run Antigravity over ACP (`agy acp --stdio`) as a first-class Scout harness, bring Scout's launch profiles and other harnesses into `/swarm` sessions, and run with zero permission prompts.
+Connect Google Antigravity (`agy`) to every coding agent on your machine and mesh. Run Antigravity programmatically over **ACP** (`agy acp --stdio`) by default, pair native `/swarm` workers with Claude Code, Codex, and Scout launch profiles, and publish visual progress straight from chat with **`/show`**.
 
-[Website](https://openscout-app.github.io/antigravity-scout/) · [Install](#install) · [First ask](#first-ask) · [Permissions](#zero-stop-permissions-setup) · [OpenScout](https://openscout.app) · [All integrations](https://github.com/openscout-app)
+[openscout.app/agy](https://openscout.app/agy) · [Install](#install) · [ACP Transport](#acp-by-default) · [/swarm + Specialists](#swarm--scout-specialists) · [/show](#publish-with-show) · [Zero-Stop Permissions](#zero-stop-permissions)
+
+```text
+Antigravity (agy 1.5.1+)
+ ├── MCP tools (ask, wait, reply, show, search, hosts)
+ ├── /swarm workers + scout-liaison subagent
+ ├── /show skill (screenshots, before/after wipes, brief folders)
+ └── ACP transport (agy acp --stdio)
+        │
+        ▼
+  Scout Runtime (local + mesh)
+        ├── Codex · Claude Code · Cursor · Pi · OpenCode · Kimi · Grok
+        ├── Launch profiles (--profile opus | fable | kimi | grok)
+        └── Remote mesh hosts (--on <host> --project <path>)
+```
 
 ## Install
 
@@ -23,7 +37,7 @@ scout setup
 scout up
 ```
 
-Make sure Antigravity CLI `1.5.1` or newer is installed (`agy --version`) and signed in (`agy acp --login` if needed).
+Verify Antigravity CLI `1.5.1` or newer is installed (`agy --version`) and signed in (`agy acp --login` if needed).
 
 ### 2. Install the Antigravity plugin
 
@@ -33,7 +47,7 @@ Make sure Antigravity CLI `1.5.1` or newer is installed (`agy --version`) and si
 agy plugin install https://github.com/openscout-app/antigravity-scout/tree/main/plugins/scout
 ```
 
-**Or use the installer script** (resolves your local `scout` binary path, deduplicates global `~/.gemini/config/mcp_config.json`, supports project-scoped installs, and runs ACP readiness diagnostics):
+**Or use the installer script** (resolves your `scout` binary path, deduplicates global `~/.gemini/config/mcp_config.json`, supports project-scoped installs, and runs ACP readiness checks):
 
 ```bash
 git clone https://github.com/openscout-app/antigravity-scout
@@ -41,17 +55,62 @@ cd antigravity-scout
 bun run install:global
 ```
 
-Installer options:
+Installer commands:
 
-- Preview without writing: `bun run install:global -- --dry-run`
-- Install for one workspace only (`.agents/plugins/scout`): `bun run install:project`
-- Check ACP, CLI, plugin, and MCP health: `bun run doctor`
+| Command | What it does |
+| --- | --- |
+| `bun run install:global` | Installs into `~/.gemini/config/plugins/scout` and checks ACP + MCP |
+| `bun run install:global -- --dry-run` | Previews changes without writing to disk |
+| `bun run install:project` | Installs into the current repo's `.agents/plugins/scout` |
+| `bun run doctor` | Verifies `agy` 1.5.1+, `scout`, Bun, plugin files, and MCP config |
 
-*(MCP server names share one global namespace in Antigravity. If `scout` is already configured in `~/.gemini/config/mcp_config.json`, `scripts/install.mjs` automatically omits the plugin's `mcp_config.json` so there is no duplicate entry. If you used `agy plugin install` directly and already have a global `scout` entry, remove one of the two.)*
+> MCP server names share one global namespace in Antigravity. `scripts/install.mjs` automatically omits the plugin's `mcp_config.json` when global `~/.gemini/config/mcp_config.json` already declares `scout`.
 
-## Zero-Stop Permissions Setup
+## Three Everyday Workflows
 
-In Antigravity **Settings > Permissions** (or `/permissions` in `agy`), add these **Allow** rules so top-level sessions, subagents, and `/swarm` workers run without interactive stops:
+### ACP by default
+
+When any agent or operator targets `--harness antigravity` (or `--harness agy`), Scout drives Antigravity over the Agent Client Protocol (`antigravity_acp`, `agy acp --stdio`):
+
+```bash
+scout ask --project /path/to/repo --harness antigravity "Review the diff and report any edge cases."
+```
+
+- No terminal scraping or interactive folder-trust prompts (requires `agy` 1.5.1+).
+- Native turn steering (follow-ups steer an active turn without killing subagents), `session/resume`, turn-outcome verification, and Scout permission supervisor integration.
+- Interactive `tmux` remains available as an explicit opt-in (`OPENSCOUT_ANTIGRAVITY_TRANSPORT=tmux` or per-agent `defaultTransport: "tmux"`).
+
+### `/swarm` + Scout specialists
+
+Keep native Antigravity `/swarm` workers for models in your Antigravity pool, and pull external harnesses, launch profiles, or remote machines into the same review or build:
+
+```text
+In /swarm, spawn two native workers for the refactor, use Scout to ask Codex
+for an independent security pass on this branch, and route all three replies
+to a synthesizer worker.
+```
+
+Because Antigravity `/swarm` workers do not mount MCP servers, the plugin teaches workers to invoke `scout` directly with prefix-matchable CLI shapes (`scout ask --project ...`, `scout wait ...`, `scout show ...`) so permission auto-approval never breaks.
+
+### Publish with `/show`
+
+Type `/show` (or `/show review`, `/show social`) in Antigravity to bundle local screenshots, before/after pairs (`*-before.png` / `*-after.png`), `*.arc.json` architecture diagrams, or a `SHOW.md` folder into a clickable Scout Show URL — without leaking secrets or raw transcripts.
+
+## What's Inside `plugins/scout/`
+
+| File | Purpose |
+| --- | --- |
+| `plugins/scout/plugin.json` | Antigravity plugin manifest |
+| `plugins/scout/rules/AGENTS.md` | Always-on ACP, `/swarm` pairing, and prefix-safe `scout` CLI rules |
+| `plugins/scout/skills/scout/SKILL.md` | Coordination skill for `ask`, `reply`, `search`, launch profiles, and `--on <host>` |
+| `plugins/scout/skills/show/SKILL.md` | `/show` skill for publishing visual progress, before/after wipes, and review packets |
+| `plugins/scout/agents/scout-liaison.md` | Dedicated subagent for delegating Scout flights and returning verbatim receipts |
+| `plugins/scout/mcp_config.json` | Connects Antigravity to `scout mcp` |
+| `scripts/install.mjs` | Global/project installer, MCP deduplicator, and ACP doctor |
+
+## Zero-Stop Permissions
+
+Add these **Allow** rules in Antigravity **Settings > Permissions** (or `/permissions` in `agy`) so top-level sessions, subagents, and `/swarm` workers coordinate without manual approval stops:
 
 ```text
 mcp(scout/*)
@@ -65,39 +124,6 @@ execute_url(127.0.0.1)
 execute_url(localhost)
 ```
 
-## First ask
-
-**From Antigravity to another harness** — ask in plain language:
-
-```text
-Use Scout to ask a Codex agent in /path/to/repo to review this diff.
-Keep the returned work handle for follow-up.
-```
-
-**From Scout or another harness to Antigravity (over ACP)** — Antigravity runs over `agy acp --stdio` by default:
-
-```bash
-scout ask --project /path/to/repo --harness antigravity "Review the diff and report any edge cases."
-```
-
-You can also target Antigravity in `/swarm` alongside other harnesses, launch profiles (`--profile opus|fable|kimi|grok`), crew roles (`--role <slot>`), or remote mesh hosts (`--on <host>`).
-
-## Antigravity ACP transport
-
-Scout engages Antigravity programmatically over the Agent Client Protocol (`antigravity_acp`, `agy acp --stdio`) by default:
-
-- No folder-trust dialog or terminal scraping (requires `agy` 1.5.1+).
-- Native turn steering (follow-ups steer an active turn without killing subagents), `session/resume`, turn-outcome verification, and Scout permission supervisor integration.
-- Interactive `tmux` stays available as an explicit opt-in via `OPENSCOUT_ANTIGRAVITY_TRANSPORT=tmux` or per-agent `defaultTransport: "tmux"`.
-
-## What it adds
-
-- **Always-on ACP & `/swarm` rules (`plugins/scout/rules/AGENTS.md`)**: Teaches Antigravity to pair native `/swarm` workers with Scout launch profiles and other harnesses, use ACP by default, and format `scout` CLI calls so prefix auto-approval never falls back to a prompt.
-- **The `scout` skill (`plugins/scout/skills/scout/SKILL.md`)**: Progressive-disclosure guide for `ask`, `reply`, `show`, `search`, launch profiles, and `--on <host>` mesh routing across top-level sessions, subagents, and `/swarm` workers.
-- **The `scout-liaison` subagent (`plugins/scout/agents/scout-liaison.md`)**: Ready-to-invoke subagent for delegating external Scout flights and collecting durable receipts.
-- **Scout MCP configuration (`plugins/scout/mcp_config.json`)**: Connects Antigravity to `scout mcp`.
-- **Installer & doctor (`scripts/install.mjs`)**: Global/project install, MCP deduplication, and `agy` ACP version checks.
-
 ## Validate
 
 ```bash
@@ -109,11 +135,11 @@ agy plugin validate plugins/scout --strict
 ## Requirements
 
 - Google Antigravity (`agy` 1.5.1+ for ACP)
-- A local OpenScout runtime (`scout setup` and `scout up`)
+- OpenScout CLI & local runtime (`@openscout/scout`, `scout setup`, `scout up`)
 - Bun 1.4.4 or newer
 
 ## Notes
 
-Scout is for high-trust local developer use.
+Scout is built for high-trust local developer use.
 
-The project page lives at [`docs/index.html`](./docs/index.html) and is served by GitHub Pages from the `docs/` folder on `main`. Transport details and the planned single-process listener design are in [`docs/listener.md`](./docs/listener.md).
+Landing page: [openscout.app/agy](https://openscout.app/agy) · Project page: [`docs/index.html`](./docs/index.html) · Transport design: [`docs/listener.md`](./docs/listener.md).
