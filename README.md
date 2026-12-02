@@ -31,7 +31,17 @@ Antigravity (agy 1.5.1+)
 
 ## Install
 
-### 1. Set up Scout
+### Paste into Antigravity (fastest)
+
+Hand this prompt to Antigravity (or any coding agent) and let it set everything up:
+
+```text
+Install OpenScout and the Scout plugin for Antigravity from https://github.com/openscout-app/antigravity-scout — set up the local Scout runtime if needed, install the plugin globally, deduplicate ~/.gemini/config/mcp_config.json, and verify ACP readiness with bun run doctor.
+```
+
+### Manual setup
+
+#### 1. Set up Scout
 
 ```bash
 bun add -g @openscout/scout
@@ -41,7 +51,7 @@ scout up
 
 Verify Antigravity CLI `1.5.1` or newer is installed (`agy --version`) and signed in (`agy acp --login` if needed).
 
-### 2. Install the Antigravity plugin
+#### 2. Install the Antigravity plugin
 
 **Recommended (resolves your `scout` binary path, deduplicates global `~/.gemini/config/mcp_config.json`, and verifies ACP readiness):**
 
