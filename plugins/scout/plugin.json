@@ -1,8 +1,8 @@
 {
   "name": "scout",
   "displayName": "Scout",
-  "version": "0.2.0",
-  "description": "Coordinate with local and mesh coding agents over Scout, run Antigravity over ACP by default, bring Scout launch profiles and other harnesses into /swarm sessions, and publish work with Scout.",
+  "version": "0.3.0",
+  "description": "Coordinate with local and mesh coding agents over Scout, run Antigravity over ACP by default, bring Scout launch profiles and other harnesses into /swarm sessions, inspect swarm task boards with /board, and publish work with /show.",
   "logo": "assets/logo.svg",
   "author": {
     "name": "OpenScout",
@@ -13,6 +13,7 @@
   "suggestedPrompts": [
     "Check which Scout agents, runtimes, and mesh hosts are online right now",
     "Use Scout to ask another harness to review the current branch and return the receipt",
+    "Open the live swarm task board with /board and check active dependencies",
     "Search past harness sessions through Scout for recent decisions in this repo"
   ]
 }

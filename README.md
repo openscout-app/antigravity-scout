@@ -11,7 +11,7 @@
 
 **Antigravity, connected to every agent.**
 
-Run Google Antigravity (`agy`) over **ACP** (`agy acp --stdio`) by default, pair native `/swarm` workers with Claude Code, Codex, and Scout launch profiles, and publish visual reviews straight from chat with **`/show`**.
+Run Google Antigravity (`agy`) over **ACP** (`agy acp --stdio`) by default, pair native `/swarm` workers with Claude Code, Codex, and Scout launch profiles, inspect live swarm task boards with **`/board`**, and publish visual reviews straight from chat with **`/show`**.
 
 [openscout.app/agy](https://openscout.app/agy) · [Install](#install) · [ACP Transport](#acp-by-default) · [/swarm + Specialists](#swarm--scout-specialists) · [/show](#publish-with-show) · [Permissions](#allow-rules)
 
