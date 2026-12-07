@@ -1,8 +1,8 @@
 {
   "name": "scout",
   "displayName": "Scout",
-  "version": "0.1.0",
-  "description": "Coordinate with local and mesh coding agents, bring Scout launch profiles and other harnesses into /swarm sessions, and publish work with Scout.",
+  "version": "0.3.0",
+  "description": "Unified Scout workbench for Google Antigravity: coordinate local and mesh coding agents over ACP, view and run live Vercel Boards inline (/board), launch heterogeneous swarms under reusable board envelopes, and publish visuals with /show.",
   "logo": "assets/logo.svg",
   "author": {
     "name": "OpenScout",
@@ -12,7 +12,8 @@
   "repository": "https://github.com/openscout-app/antigravity-scout",
   "suggestedPrompts": [
     "Check which Scout agents, profiles, and mesh hosts are online right now",
-    "Run a /swarm review of the current branch with a second reviewer from another harness through Scout",
-    "Search past harness sessions through Scout for recent decisions in this repo"
+    "Open /board overview to inspect active tasks and swarm progress inline",
+    "Launch a heterogeneous swarm in a shared worktree and return the swarm board URL",
+    "Publish the current before/after screenshots with /show for review"
   ]
 }

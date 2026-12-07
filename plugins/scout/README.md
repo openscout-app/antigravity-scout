@@ -1,21 +1,11 @@
-# Scout Plugin for Antigravity
+# Scout (`scout` Antigravity Plugin)
 
-Bundles Scout's always-on `/swarm` preferences, the `scout` coordination skill, the `scout-liaison` subagent, and the `scout` MCP launcher into one Antigravity plugin (`~/.gemini/config/plugins/scout/`).
+Unified Scout workbench plugin (`v0.3.0`) combining:
 
-## Zero-Prompt, Zero-Stop Permission Grants
+- **`scout` MCP + `skills/scout`**: Multi-agent `ask`, `reply`, `hosts`, `search`, ACP transport, and canonical `links.work` / `links.swarm` receipts.
+- **`board` MCP App (`ui://vb/board`) + `skills/board`**: Inline and side-pane Terminal Chic Vercel Board viewer with restart-safe `vb_task_*` leases (bundled from `github.com/arach/vb-board`, MIT).
+- **`skills/swarm-board`**: Heterogeneous shared-worktree swarm coordination under a single reusable Board Envelope.
+- **`skills/show`**: Visual review packets, before/after wipes, and Atlas architecture diagrams via `scout show`.
+- **`rules/AGENTS.md` + `agents/scout-liaison.md`**: Always-on `/swarm` specialist rules and dedicated Scout liaison subagent.
 
-Add the following **Allow** grants in Antigravity (**Settings > Permissions** or `/permissions` in `agy`) so top-level sessions, subagents, and `/swarm` workers never pause on a permission dialog when coordinating through Scout:
-
-| Allow Grant | Purpose |
-| --- | --- |
-| `mcp(scout/*)` | Auto-approves all Scout MCP tools (`ask`, `invocations_wait`, `show`, `agents_search`, `hosts_list`, `whoami`, `reply`). |
-| `command(scout)` | Auto-approves `scout <subcommand> ...` inside the terminal sandbox. |
-| `read_file(~/.openscout)` | Feeds `~/.openscout` (such as `crew.json`) into the sandbox read allowlist. |
-| `read_file(~/.local/state/openscout)` | Feeds local derived state into the sandbox read allowlist. |
-| `read_file(~/Library/Application Support/OpenScout)` | Feeds macOS Scout support metadata into the sandbox read allowlist. |
-| `read_url(127.0.0.1)` | Allows sandboxed `scout` CLI calls to reach the local Scout runtime (`127.0.0.1:43110`). |
-| `read_url(localhost)` | Allows sandboxed localhost health and runtime checks. |
-| `execute_url(127.0.0.1)` | Lets the browser subagent open local Scout web and `/embed/view` previews without origin prompts. |
-| `execute_url(localhost)` | Lets the browser subagent interact with `localhost` previews without origin prompts. |
-
-> **Note on duplicate MCP entries**: If `scout` is already configured in your global `~/.gemini/config/mcp_config.json`, omit `mcp_config.json` from `~/.gemini/config/plugins/scout/` (or remove the duplicate entry from global `mcp_config.json`) since MCP server names share one global namespace in Antigravity.
+See the repository [README](../../README.md) for install and permission setup.
