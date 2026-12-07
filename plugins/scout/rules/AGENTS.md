@@ -33,3 +33,8 @@ To keep every `scout` CLI call zero-prompt and zero-stop:
   - Use `--project /absolute/path/to/repo` instead of `cd /path && scout ...`.
   - For multi-line briefs, write the brief file to your scratch directory with `write_file` first, then run `scout ask --project /absolute/path/to/repo --harness codex --prompt-file /absolute/path/to/brief.md`.
 - **Try sandboxed first** (`BypassSandbox: false`): When the user's Antigravity permissions include Scout's local paths and loopback grants, `scout` runs inside the sandbox with zero prompts.
+
+## Swarm Links & Task Boards (`/board`)
+
+- **Canonical Swarm URL (`links.swarm`)**: Multi-agent asks and `vercel_board_plan` receipts carry `links.swarm` (`/swarms/<id>`). Share that single URL when handing the operator a live view of an envelope, joined flights, or a `/swarm` run.
+- **Interactive Board MCP App (`/board`)**: Scout serves the first-party Board MCP App directly from `scout mcp --profile board` (`ui://vb/board`, `show_board_inline`, `view_board`, `vb_task_*`). Load the `board` or `swarm-board` skill when planning dependency-gated task DAGs or inspecting a board inline.
