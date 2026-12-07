@@ -17,7 +17,7 @@ Scout drives Antigravity programmatically over the Agent Client Protocol (`agy a
   - Reach other harnesses, models, and launch profiles through Scout: a harness and model (`--harness codex --model <model>`, `--harness claude`, `--harness antigravity`, or MCP `harness` and `model`), Scout's launch profiles (`--profile fable|kimi|grok|opus`), crew slots (`--role <slot>`), and remote mesh hosts (`--on <host> --project <path-on-host>`). `scout runtimes` lists what is ready.
 - **Always surface the Swarm URL & inline `/board`**:
   - Whenever work fans out into swarm mode (explicitly through a Board plan/envelope or implicitly through joined child flights), return the canonical `links.swarm` URL (`/swarms/<envelopeId>`) alongside `links.work` so the operator can track the full swarm in one view.
-  - Use the bundled `scout_board` MCP App (`/board`, `show_board_inline`, `view_board`) when the operator wants to view or act on a live Vercel Board inline in chat or in the side pane.
+  - Use Scout MCP's built-in board app (`/board`, `show_board_inline`, `view_board`) when the operator wants to view or act on a live board inline in chat or in the side pane.
 - **Reviews & second opinions**: When asked for a product, design, or architecture review in `/swarm`, run independent reviewers in parallel (such as a native `/swarm` worker plus a Scout flight to another harness) and route their verbatim outputs to a dedicated synthesizer worker rather than flattening their disagreements.
 - **How `/swarm` workers talk to Scout**:
   - Antigravity `/swarm` workers (`swarm{action: "add"}`) do not mount MCP servers (`call_mcp_tool` is unavailable inside `/swarm` workers).

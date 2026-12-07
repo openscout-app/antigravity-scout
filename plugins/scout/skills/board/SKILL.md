@@ -1,11 +1,11 @@
 ---
 name: board
-description: Open a live Vercel Board inline in chat or in the side pane through Scout's bundled vb-board MCP App (`ui://vb/board`), and work its tasks (create, claim, renew, block, complete, release) with restart-safe claim leases. Supports lenses (overview, feed, tasks, threads, attachments/files), board and channel names, and declarative viewSpec@1 layouts. Triggered by /board.
+description: Open a live board inline in chat or in the side pane through Scout MCP (`ui://vb/board`), and work its tasks (create, claim, renew, block, complete, release) with restart-safe claim leases. Supports lenses (overview, feed, tasks, threads, attachments/files), board and channel names, and declarative viewSpec@1 layouts. Triggered by /board.
 ---
 
 # `/board`
 
-Opens the live board with the `scout_board` MCP server bundled in the Scout plugin (derived from `github.com/arach/vb-board`).
+Opens a live board inline or in the side pane through Scout's built-in `scout` MCP server (`show_board_inline`, `view_board`, `ui://vb/board`, and `vb_task_*`).
 
 ## Surface
 
@@ -65,7 +65,7 @@ When the user describes a dashboard ("status and open tasks for #work, plus rece
 
 ## Tasks and claims
 
-Use the `vb_task_*` tools to work a board's task queue. They map 1:1 to `@vercel/board`'s tasks API.
+Use the `vb_task_*` tools to work a board's task queue:
 
 | The user says | Call |
 | --- | --- |
@@ -78,7 +78,7 @@ Use the `vb_task_*` tools to work a board's task queue. They map 1:1 to `@vercel
 | "give it back" | `vb_task_release({ taskId, reason? })` |
 | "it failed: ..." | `vb_task_fail({ taskId, reason })` |
 
-- **Pass only `taskId` to the lease writes** (renew, release, block, complete, fail). The server persists each claim's `epoch` and `token`, which survive restarts. Never ask the user for a token.
+- **Pass only `taskId` to the lease writes** (renew, release, block, complete, fail). Claim epochs and tokens persist across restarts. Never ask the user for a token.
 - **A lease** is `lease` (seconds, or `"15m"`), `ttl`, or `leaseMs`. Renew long work at about a third of the lease.
 - **`claim_lost`** means the lease ran out or another worker took the task. Report the `holder` and `currentEpoch` rather than retrying.
 

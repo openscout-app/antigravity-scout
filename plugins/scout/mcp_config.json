@@ -3,13 +3,6 @@
     "scout": {
       "command": "${PLUGIN_ROOT}/scripts/run-scout-mcp.sh",
       "args": []
-    },
-    "board": {
-      "command": "${PLUGIN_ROOT}/scripts/run-vb-board-mcp.sh",
-      "args": [],
-      "env": {
-        "VB_APP_HTML": "${PLUGIN_ROOT}/vendor/vb-board/board-view.html"
-      }
     }
   }
 }
