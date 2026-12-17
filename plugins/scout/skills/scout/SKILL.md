@@ -35,7 +35,7 @@ syntax lives in the places below.
 ## Antigravity & `/swarm` integration
 
 - **ACP is the primary Antigravity transport**: Asking an Antigravity agent (`--harness antigravity` or `--harness agy`) runs over `agy acp --stdio` by default (requires `agy` 1.5.1+). ACP supports native turn steering, `session/resume`, and clean headless execution without folder-trust prompts. Use `OPENSCOUT_ANTIGRAVITY_TRANSPORT=tmux` only when an interactive tmux pane is explicitly requested.
-- **Top-level sessions & coordinator**: Use connected Scout MCP tools (`ask`, `invocations_wait` with `timeoutSeconds: 90`, `invocations_get`, `agents_search`, `hosts_list`, `show`, `whoami`, `reply`) or the `scout` CLI.
+- **Top-level sessions & coordinator**: Use connected Scout MCP tools (`ask`, `wait` with `timeoutSeconds: 90`, `flight_get`, `agent_search`, `host_list`, `show`, `whoami`, `reply`) or the `scout` CLI.
 - **`/swarm` workers (`swarm{action: "add"}`)**: Antigravity `/swarm` workers run with an empty MCP allowlist (`call_mcp_tool` is unavailable). Inside a `/swarm` worker, run the `scout` CLI directly (`scout ask ...`, `scout wait ...`, `scout show ...`, `scout hosts`, `scout who`, `scout search ...`), or have the `/swarm` coordinator dispatch MCP `ask` calls and post the flight receipt + verbatim reply onto the swarm board.
 - **Zero-stop command shapes**: Always start CLI invocations directly with `scout <subcommand>` and literal flags (`--project /abs/path`, `--prompt-file /abs/path/brief.md`). Never wrap `scout` in `cd &&`, `env`, `timeout`, `$(...)`, or `$VAR` expansions so the `command(scout)` permission grant auto-approves with zero stops.
 - **Pairing with other harnesses**: Combine native `/swarm` model pins with Scout flights to other harnesses and models (e.g., `scout ask --project <path> --harness codex --model <model>`, `--harness antigravity`, or `--profile fable|kimi|grok|opus`, `--role <slot>`, `--on <host>`).
@@ -67,7 +67,7 @@ from a native session id. For clearly fresh work, copy a discovered project's
 versus continuation when that distinction is unresolved. Use `ask` for expected
 replies/work, and ask with fyi=true only for FYIs. Finding someone alone does not authorize a
 message. Reuse `requestId` on retries and return the recipient and task link.
-On the default local profile use `agents_search` and `hosts_list`, or the CLI
+On the default local profile use `agent_search` and `host_list`, or the CLI
 locator above. On other tiers use the available discovery tools, keeping the
 same evidence and clarification rules.
 
@@ -123,7 +123,7 @@ the whole file in. Unknown flags, including `--message-file`, are errors. Use `-
 machine, `scout ask --on archie --project <path on archie> --harness codex
 --prompt-file ./brief.md` (MCP: `ask` with `on` + `projectPath`). Scout starts a
 fresh session in that folder there, forwards the brief and mirrors the receipt
-and replies back here. `scout hosts` (MCP `hosts_list`) shows which machines
+and replies back here. `scout hosts` (MCP `host_list`) shows which machines
 answer, what each is doing, and its project paths. The path is the path *on that
 machine*. Don't ssh in to run `codex exec` or `claude -p`, and don't scp briefs
 around: that work is invisible to the operator and leaves no receipt. If `--on`

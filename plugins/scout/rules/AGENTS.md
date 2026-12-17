@@ -18,8 +18,8 @@ Scout drives Antigravity programmatically over the Agent Client Protocol (`agy a
 - **Reviews & second opinions**: When asked for a product, design, or architecture review in `/swarm`, run independent reviewers in parallel (such as a native `/swarm` worker plus a Scout flight to another harness) and route their verbatim outputs to a dedicated synthesizer worker rather than flattening their disagreements.
 - **How `/swarm` workers talk to Scout**:
   - Antigravity `/swarm` workers (`swarm{action: "add"}`) do not mount MCP servers (`call_mcp_tool` is unavailable inside `/swarm` workers).
-  - Inside a `/swarm` worker, call the `scout` CLI directly via `run_command` (`scout ask`, `scout wait`, `scout show`, `scout who`, `scout hosts`, `scout search`), or have the `/swarm` coordinator dispatch Scout MCP `ask` / `invocations_wait` calls and post the returned flight receipt and verbatim reply to the board.
-  - When calling MCP `invocations_wait`, pass `timeoutSeconds: 90` (never `180`+) so bounded waits return cleanly inside the MCP client RPC deadline; repeat if the flight is still running.
+  - Inside a `/swarm` worker, call the `scout` CLI directly via `run_command` (`scout ask`, `scout wait`, `scout show`, `scout who`, `scout hosts`, `scout search`), or have the `/swarm` coordinator dispatch Scout MCP `ask` / `wait` calls and post the returned flight receipt and verbatim reply to the board.
+  - When calling MCP `wait`, pass `timeoutSeconds: 90` (never `180`+) so bounded waits return cleanly inside the MCP client RPC deadline; repeat if the flight is still running.
 
 ## Zero-Stop `scout` Command Shapes
 

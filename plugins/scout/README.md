@@ -26,7 +26,7 @@ Add the following **Allow** grants in Antigravity (**Settings > Permissions** or
 
 | Allow Grant | Purpose |
 | --- | --- |
-| `mcp(scout/*)` | Auto-approves all Scout MCP tools (`ask`, `invocations_wait`, `show`, `agents_search`, `hosts_list`, `whoami`, `reply`). |
+| `mcp(scout/*)` | Auto-approves all Scout MCP tools (`ask`, `wait`, `show`, `agent_search`, `host_list`, `whoami`, `reply`). Older names such as `invocations_wait` still work as aliases. |
 | `command(scout)` | Auto-approves `scout <subcommand> ...` inside the terminal sandbox. |
 | `read_file(~/.openscout)` | Feeds `~/.openscout` (such as `crew.json`) into the sandbox read allowlist. |
 | `read_file(~/.local/state/openscout)` | Feeds local derived state into the sandbox read allowlist. |
