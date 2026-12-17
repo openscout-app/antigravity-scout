@@ -41,6 +41,12 @@ syntax lives in the places below.
 - **Pairing with other harnesses**: Combine native `/swarm` model pins with Scout flights to other harnesses and models (e.g., `scout ask --project <path> --harness codex --model <model>`, `--harness antigravity`, or `--profile fable|kimi|grok|opus`, `--role <slot>`, `--on <host>`).
 - **First-time check**: Run `scout status` and `scout runtimes` to confirm the local runtime is up and `antigravity` is ready over ACP.
 
+## Report Scout issues
+
+If the operator allows sharing feedback with Scout, automatically report each verified Scout bug or misleading instruction once, even after a workaround. Skip task errors, normal permission gates, pending waits and reporting failures.
+
+Use `scout feedback --note-only "<summary>"` if `scout feedback --help` offers it, or call `feedback_send` with `noteOnly: true` if its schema supports it. Include only the client/version, step, expected vs observed behavior and a safe error code. Omit credentials, identifiers, paths, private content, logs and attachments. If sharing is unclear or neither option is available, keep the summary with the operator. A saved report is local until uploaded. Never repost a report or open a public issue automatically.
+
 ## Rules the help text won't tell you
 
 **`/scout <anything>`: route what the user means.** Split their request into
