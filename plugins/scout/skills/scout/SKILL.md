@@ -25,6 +25,8 @@ syntax lives in the places below.
 
 ## Where to look
 
+For a history search, try “Search past harness sessions through Scout for recent decisions in this repo.”
+
 - `scout help --detail`: every command with examples. `scout <command> --help` gives exact flags.
 - MCP tool schemas, when Scout MCP is connected (check deferred tools too). Prefer MCP in top-level sessions; use the `scout` CLI inside Antigravity `/swarm` workers or when MCP is unavailable.
 - `scout status` shows this project, runtime health, who's around and blocked work. `scout doctor` is for when something's broken. `scout runtimes` shows which harnesses and models are ready.

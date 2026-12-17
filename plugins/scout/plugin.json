@@ -13,7 +13,6 @@
   "suggestedPrompts": [
     "Check which Scout agents, runtimes, and mesh hosts are online right now",
     "Use Scout to ask another harness to review the current branch and return the receipt",
-    "Open the live swarm task board with /board and check active dependencies",
-    "Search past harness sessions through Scout for recent decisions in this repo"
+    "Open the live swarm task board with /board and check active dependencies"
   ]
 }
