@@ -38,3 +38,9 @@ To keep every `scout` CLI call zero-prompt and zero-stop:
 
 - **Canonical Swarm URL (`links.swarm`)**: Multi-agent asks and `vercel_board_plan` receipts carry `links.swarm` (`/swarms/<id>`). Share that single URL when handing the operator a live view of an envelope, joined flights, or a `/swarm` run.
 - **Interactive Board MCP App (`/board`)**: Scout serves the first-party Board MCP App directly from `scout mcp --profile board` (`ui://vb/board`, `show_board_inline`, `view_board`, `vb_task_*`). Load the `board` or `swarm-board` skill when planning dependency-gated task DAGs or inspecting a board inline.
+
+## Report Scout issues
+
+If the operator allows sharing feedback with Scout, automatically report each verified Scout bug or misleading instruction once, even after a workaround. Skip task errors, normal permission gates, pending waits and reporting failures.
+
+Use `scout feedback --note-only "<summary>"` if `scout feedback --help` offers it, or call `feedback_send` with `noteOnly: true` if its schema supports it. Include only the client/version, step, expected vs observed behavior and a safe error code. Omit credentials, identifiers, paths, private content, logs and attachments. If sharing is unclear or neither option is available, keep the summary with the operator. A saved report is local until uploaded. Never repost a report or open a public issue automatically.
