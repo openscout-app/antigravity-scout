@@ -43,10 +43,10 @@
     <section class="block" id="install">
       <p class="label">Install</p>
       <h2>One command to add Scout to Antigravity.</h2>
-      <p class="lead">First install and start OpenScout locally, then install the plugin directly with <code>agy</code>.</p>
-      <pre class="cmd"><code><span class="p" aria-hidden="true">$ </span>bun add -g @openscout/scout &amp;&amp; scout setup &amp;&amp; scout up
-<span class="p" aria-hidden="true">$ </span>agy plugin install https://github.com/openscout-app/antigravity-scout/tree/main/plugins/scout</code></pre>
-      <p class="note">Or clone the repository and run <code>bun run install:global</code> for automatic <code>scout</code> path resolution, duplicate MCP checks, and <code>bun run doctor</code> ACP diagnostics.</p>
+      <p class="lead">Install OpenScout, then let Scout add the plugin and wire skills, MCP and hooks.</p>
+      <pre class="cmd"><code><span class="p" aria-hidden="true">$ </span>bun add -g @openscout/scout &amp;&amp; scout setup
+<span class="p" aria-hidden="true">$ </span>scout setup antigravity --plugin</code></pre>
+      <p class="note">Add <code>--dry-run --json</code> to preview. Scout MCP is registered once: setup skips its own entry when the plugin already serves <code>scout mcp</code>. Or clone the repository and run <code>bun run install:global</code> for <code>scout</code> path resolution, duplicate MCP checks, and <code>bun run doctor</code> ACP diagnostics.</p>
     </section>
 
     <section class="block" id="first-ask">
@@ -67,7 +67,8 @@
         <div class="row"><dt>rules/AGENTS.md</dt><dd>Always-on <code>/swarm</code> pairing guidance and prefix-safe <code>scout</code> CLI shapes for zero-stop auto-approval.</dd></div>
         <div class="row"><dt>skills/scout</dt><dd>Progressive-disclosure coordination skill for <code>ask</code>, <code>reply</code>, <code>show</code>, <code>search</code>, launch profiles, and <code>--on &lt;host&gt;</code> mesh routing.</dd></div>
         <div class="row"><dt>scout-liaison</dt><dd>Dedicated subagent for delegating Scout flights and returning durable receipts and verbatim replies.</dd></div>
-        <div class="row"><dt>mcp_config.json</dt><dd>Connects top-level Antigravity sessions to <code>scout mcp</code>.</dd></div>
+        <div class="row"><dt>mcp_config.json</dt><dd>Connects top-level Antigravity sessions to <code>scout mcp</code>. On Scout <code>0.11.3</code> and newer the connection survives Scout upgrades without a reload.</dd></div>
+        <div class="row"><dt>Upgrades</dt><dd><code>scout version --drift</code> lists surfaces running an older build; <code>scout deliver</code> previews the safe updates and <code>--apply</code> runs them.</dd></div>
       </dl>
     </section>
 
@@ -91,7 +92,7 @@ execute_url(localhost)</code></pre>
       <h2>What you need.</h2>
       <ul class="reqs">
         <li>Google Antigravity CLI <code>1.5.1</code> or newer (for ACP support)</li>
-        <li>OpenScout installed and set up locally (<code>scout setup</code>, <code>scout up</code>)</li>
+        <li>OpenScout <code>0.11.3</code> or newer, set up locally (<code>scout setup</code>)</li>
         <li>Bun <code>1.4.4</code> or newer</li>
       </ul>
     </section>

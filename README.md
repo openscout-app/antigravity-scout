@@ -13,7 +13,7 @@
 
 Run Google Antigravity (`agy`) over **ACP** (`agy acp --stdio`) by default, pair native `/swarm` workers with Claude Code, Codex, and Scout launch profiles, inspect live swarm task boards with **`/board`**, and publish visual reviews straight from chat with **`/show`**.
 
-[openscout.app/agy](https://openscout.app/agy) · [Install](#install) · [ACP Transport](#acp-by-default) · [/swarm + Specialists](#swarm--scout-specialists) · [/show](#publish-with-show) · [Permissions](#allow-rules)
+[openscout.app/agy](https://openscout.app/agy) · [Install](#install) · [ACP Transport](#acp-by-default) · [/swarm + Specialists](#swarm--scout-specialists) · [/show](#publish-with-show) · [Upgrades](#stay-current-after-a-scout-upgrade) · [Permissions](#allow-rules)
 
 ```text
 Antigravity (agy 1.5.1+)
@@ -24,8 +24,8 @@ Antigravity (agy 1.5.1+)
         │
         ▼
   Scout Runtime (local + mesh)
-        ├── Codex · Claude Code · Cursor · Pi · OpenCode · Kimi · Grok
-        ├── Launch profiles (--profile opus | fable | kimi | grok)
+        ├── Codex · Claude Code · Cursor · Pi · OpenCode · Kimi · Grok · DeepSeek
+        ├── Launch profiles (--profile opus | fable | kimi | grok | deepseek)
         └── Remote mesh hosts (--on <host> --project <path>)
 ```
 
@@ -36,7 +36,7 @@ Antigravity (agy 1.5.1+)
 Hand this prompt to Antigravity (or any coding agent) and let it set everything up:
 
 ```text
-Install OpenScout and the Scout plugin for Antigravity from https://github.com/openscout-app/antigravity-scout — set up the local Scout runtime if needed, install the plugin globally, deduplicate ~/.gemini/config/mcp_config.json, and verify ACP readiness with bun run doctor.
+Install OpenScout and the Scout plugin for Antigravity from https://github.com/openscout-app/antigravity-scout — set up the local Scout runtime if needed, preview with scout setup antigravity --plugin --dry-run --json, install with scout setup antigravity --plugin, make sure Scout MCP is registered only once, and verify with scout doctor and scout version --drift.
 ```
 
 ### Manual setup
@@ -46,14 +46,23 @@ Install OpenScout and the Scout plugin for Antigravity from https://github.com/o
 ```bash
 bun add -g @openscout/scout
 scout setup
-scout up
+scout doctor
 ```
 
-Verify Antigravity CLI `1.5.1` or newer is installed (`agy --version`) and signed in (`agy acp --login` if needed).
+`scout setup` starts the local runtime; there is no separate start step. Verify Antigravity CLI `1.5.1` or newer is installed (`agy --version`) and signed in (`agy acp --login` if needed).
 
 #### 2. Install the Antigravity plugin
 
-**Recommended (resolves your `scout` binary path, deduplicates global `~/.gemini/config/mcp_config.json`, and verifies ACP readiness):**
+**Recommended (Scout `0.11.3` or newer): let Scout install it.**
+
+```bash
+scout setup antigravity --plugin --dry-run --json   # preview every write
+scout setup antigravity --plugin                    # skills, MCP, hooks and this plugin
+```
+
+`scout setup antigravity` runs `agy plugin install` for this plugin, then checks the MCP connection. It reports `already_provided_by_plugin` and adds no second `scout` entry when the plugin's `mcp_config.json` already serves `scout mcp`.
+
+**Or use this repository's installer (resolves your `scout` binary path, drops the plugin's `mcp_config.json` when a user-level entry exists, and verifies ACP readiness):**
 
 ```bash
 git clone https://github.com/openscout-app/antigravity-scout
@@ -74,9 +83,10 @@ Installer commands:
 | `bun run install:global` | Installs into `~/.gemini/config/plugins/scout` and checks ACP + MCP |
 | `bun run install:global -- --dry-run` | Previews changes without writing to disk |
 | `bun run install:project` | Installs into the current repo's `.agents/plugins/scout` |
-| `bun run doctor` | Verifies `agy` 1.5.1+, `scout`, Bun, plugin files, and MCP config |
+| `bun run doctor` | Verifies `agy` 1.5.1+, `scout` (warns below `0.11.3`), Bun, plugin files, and a single MCP registration |
+| `bun run doctor -- --json` | The same report as JSON, for agents |
 
-> MCP server names share one global namespace in Antigravity. `scripts/install.mjs` automatically omits the plugin's `mcp_config.json` when global `~/.gemini/config/mcp_config.json` already declares `scout`. If you run `agy plugin install ./plugins/scout` directly and already have a global `scout` entry, remove one of the two.
+> **Register Scout MCP once.** MCP server names share one global namespace in Antigravity. `scripts/install.mjs` omits the plugin's `mcp_config.json` when a user-level `mcp_config.json` under `~/.gemini/config`, `~/.gemini/antigravity-cli` or `~/.gemini/antigravity` already declares `scout` (or `scout-local`). `scout setup antigravity` does the reverse: it skips its own registration when the plugin already serves `scout mcp`. If a user-level `scout` entry already existed when you ran `scout setup antigravity --plugin` or `agy plugin install`, the plugin's copy makes two: `scout doctor` and `bun run doctor` both report the duplicate. Re-run `bun run install:global` to drop the plugin copy. The plugin entry stays a plain `scout mcp` command so Scout can recognise it.
 
 ## Three Everyday Workflows
 
@@ -108,6 +118,16 @@ Because Antigravity `/swarm` workers do not mount MCP servers, the plugin teache
 
 Type `/show` (or `/show review`, `/show social`) in Antigravity to bundle local screenshots, before/after pairs (`*-before.png` / `*-after.png`), `*.arc.json` architecture diagrams, or a `SHOW.md` folder into a clickable Scout Show URL — without leaking secrets or raw transcripts.
 
+## Stay current after a Scout upgrade
+
+Scout `0.11.3` keeps Antigravity's long-lived MCP connection current without a reload:
+
+- **Evergreen stdio bridge.** Antigravity starts one `scout mcp` child and keeps it for days. When the shared local MCP server is on (`scout mcp install --shared`), that child forwards to it over loopback. After an upgrade restarts the shared server, the bridge reconnects, tells Antigravity the tool list changed, and replays the requests that are safe to repeat. `scout mcp --direct-stdio` (or `OPENSCOUT_MCP_BRIDGE=off`) forces the old in-process server; `--profile board` and `--notifications` sessions always run in-process.
+- **Drift report.** `scout version --drift` compares the CLI on disk with the running runtime, the shared MCP server, each stdio `scout mcp` child (named by the harness that started it), the web app, the Scout app and installed harness plugins. Add `--json` for agents.
+- **Delivery.** `scout deliver` prints the ordered plan to bring stale surfaces up to date and changes nothing; `scout deliver --apply` runs the safe steps and checks runtime continuity afterwards. Steps that need you (such as reloading an MCP server inside Antigravity) are listed, not run.
+
+`bun run doctor` warns when `scout` is older than `0.11.3` or when the retired `scout-antigravity` plugin is still installed next to `scout`.
+
 ## What's Inside `plugins/scout/`
 
 | File | Purpose |
@@ -116,8 +136,9 @@ Type `/show` (or `/show review`, `/show social`) in Antigravity to bundle local 
 | `plugins/scout/rules/AGENTS.md` | Always-on ACP, `/swarm` pairing, and prefix-safe `scout` CLI rules |
 | `plugins/scout/skills/scout/SKILL.md` | Coordination skill for `ask`, `reply`, `search`, launch profiles, and `--on <host>` |
 | `plugins/scout/skills/show/SKILL.md` | `/show` skill for publishing visual progress, before/after wipes, and review packets |
+| `plugins/scout/skills/board/SKILL.md`, `skills/swarm-board/SKILL.md` | `/board` and swarm task-board skills |
 | `plugins/scout/agents/scout-liaison.md` | Dedicated subagent for delegating Scout flights and returning verbatim receipts |
-| `plugins/scout/mcp_config.json` | Connects Antigravity to `scout mcp` |
+| `plugins/scout/mcp_config.json` | Connects Antigravity to `scout mcp` (evergreen bridge on Scout `0.11.3`+) |
 | `scripts/install.mjs` | Global/project installer, MCP deduplicator, and ACP doctor |
 
 ## Allow Rules
@@ -146,7 +167,7 @@ agy plugin validate plugins/scout --strict
 ## Requirements
 
 - Google Antigravity (`agy` 1.5.1+ for ACP)
-- OpenScout CLI & local runtime (`@openscout/scout`, `scout setup`, `scout up`)
+- OpenScout CLI & local runtime (`@openscout/scout` `0.11.3` or newer for the evergreen MCP bridge, `scout version --drift` and `scout deliver`; set up with `scout setup`)
 - Bun 1.4.4 or newer
 
 ## Notes

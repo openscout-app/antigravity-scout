@@ -17,6 +17,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HELP_FLAGS = new Set(["--help", "-h"]);
 const MIN_ACP_AGY_VERSION = [1, 5, 1];
+// First Scout release whose `scout mcp` bridges to the shared local server and
+// that ships `scout version --drift` and `scout deliver`.
+const MIN_EVERGREEN_SCOUT_VERSION = [0, 11, 3];
+// Antigravity reads user-level config from any of these folders under ~/.gemini.
+const GEMINI_CONFIG_DIRS = ["config", "antigravity-cli", "antigravity"];
+const SCOUT_MCP_SERVER_NAMES = ["scout", "scout-local"];
+const LEGACY_PLUGIN_NAME = "scout-antigravity";
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_PLUGIN_SOURCE = resolve(SCRIPT_DIR, "..", "plugins", "scout");
 
@@ -112,6 +119,14 @@ export function isAcpVersionSupported(versionText) {
   return compareSemver(parsed, MIN_ACP_AGY_VERSION) >= 0;
 }
 
+export function isEvergreenScoutVersion(versionText) {
+  const parsed = parseSemver(versionText);
+  if (!parsed) {
+    return false;
+  }
+  return compareSemver(parsed, MIN_EVERGREEN_SCOUT_VERSION) >= 0;
+}
+
 export function readCommandVersion(filePath, env = process.env) {
   if (!filePath) {
     return null;
@@ -185,21 +200,56 @@ export function getGlobalMcpConfigPath(home = homedir()) {
   return join(home, ".gemini", "config", "mcp_config.json");
 }
 
-export function hasGlobalScoutMcp(home = homedir()) {
-  const globalPath = getGlobalMcpConfigPath(home);
+function readUserMcpServers(filePath) {
   let parsed = null;
   try {
-    parsed = readJsonFile(globalPath);
+    parsed = readJsonFile(filePath);
   } catch (error) {
     if (error && (error.code === "EPERM" || error.code === "EACCES")) {
-      return false;
+      return {};
     }
     throw error;
   }
   if (!parsed || !parsed.mcpServers || typeof parsed.mcpServers !== "object") {
-    return false;
+    return {};
   }
-  return Boolean(parsed.mcpServers.scout);
+  return parsed.mcpServers;
+}
+
+/**
+ * Every user-level Scout MCP entry Antigravity can load. `scout setup
+ * antigravity` and `scout mcp install --host antigravity` write here, so a
+ * plugin `mcp_config.json` next to one of these registers Scout twice.
+ */
+export function findGlobalScoutMcpEntries(home = homedir()) {
+  const entries = [];
+  for (const dir of GEMINI_CONFIG_DIRS) {
+    const path = join(home, ".gemini", dir, "mcp_config.json");
+    const servers = readUserMcpServers(path);
+    for (const name of SCOUT_MCP_SERVER_NAMES) {
+      const server = servers[name];
+      if (!server || typeof server !== "object") {
+        continue;
+      }
+      entries.push({
+        name,
+        path,
+        disabled: server.disabled === true || server.enabled === false,
+      });
+    }
+  }
+  return entries;
+}
+
+export function hasGlobalScoutMcp(home = homedir()) {
+  return findGlobalScoutMcpEntries(home).length > 0;
+}
+
+/** Installs of the retired `scout-antigravity` plugin, replaced by `scout`. */
+export function findLegacyPluginDirs(home = homedir()) {
+  return GEMINI_CONFIG_DIRS
+    .map((dir) => join(home, ".gemini", dir, "plugins", LEGACY_PLUGIN_NAME))
+    .filter((dir) => existsSync(dir));
 }
 
 export function getPluginInstallDir(options = {}) {
@@ -229,6 +279,7 @@ export function parseArgs(args) {
   const parsed = {
     dryRun: false,
     doctor: false,
+    json: false,
     keepPluginMcp: false,
     scope: "global",
     projectPath: null,
@@ -247,6 +298,11 @@ export function parseArgs(args) {
 
     if (current === "--doctor") {
       parsed.doctor = true;
+      continue;
+    }
+
+    if (current === "--json") {
+      parsed.json = true;
       continue;
     }
 
@@ -298,7 +354,9 @@ export function installAntigravityScout(options = {}) {
     throw new Error(`Scout plugin source is missing plugin.json: ${sourceDir}`);
   }
 
-  const globalMcpHasScout = hasGlobalScoutMcp(home);
+  const globalMcpEntries = findGlobalScoutMcpEntries(home);
+  const globalMcpHasScout = globalMcpEntries.length > 0;
+  const globalMcpPath = globalMcpEntries[0]?.path ?? null;
   const writePluginMcp = Boolean(options.keepPluginMcp) || !globalMcpHasScout;
   const launch = writePluginMcp
     ? (options.launch ?? resolveScoutLaunch(env, home))
@@ -311,11 +369,12 @@ export function installAntigravityScout(options = {}) {
       sourceDir,
       targetDir,
       globalMcpHasScout,
+      globalMcpPath,
       writePluginMcp,
       launch,
       detail: writePluginMcp
         ? `Would install Scout plugin to ${targetDir} with mcp_config.json (${launch.command} ${launch.args.join(" ")}).`
-        : `Would install Scout plugin to ${targetDir} without mcp_config.json (global ~/.gemini/config/mcp_config.json already declares scout).`,
+        : `Would install Scout plugin to ${targetDir} without mcp_config.json (${globalMcpPath} already declares Scout MCP).`,
     };
   }
 
@@ -333,11 +392,12 @@ export function installAntigravityScout(options = {}) {
     sourceDir,
     targetDir,
     globalMcpHasScout,
+    globalMcpPath,
     writePluginMcp,
     launch,
     detail: writePluginMcp
       ? `Installed Scout plugin to ${targetDir} (MCP: ${launch.command} ${launch.args.join(" ")}).`
-      : `Installed Scout plugin to ${targetDir} (kept global ~/.gemini/config/mcp_config.json for scout MCP).`,
+      : `Installed Scout plugin to ${targetDir} (kept the Scout MCP entry in ${globalMcpPath}).`,
   };
 }
 
@@ -360,8 +420,14 @@ export function runDoctor(options = {}) {
   const pluginDir = getPluginInstallDir({ scope: "global", home });
   const pluginInstalled = existsSync(join(pluginDir, "plugin.json"));
   const pluginHasMcp = existsSync(join(pluginDir, "mcp_config.json"));
-  const globalHasMcp = hasGlobalScoutMcp(home);
-  const duplicateMcp = pluginHasMcp && globalHasMcp;
+  const globalMcpEntries = findGlobalScoutMcpEntries(home);
+  const activeGlobalMcp = globalMcpEntries.filter((entry) => !entry.disabled);
+  const globalHasMcp = activeGlobalMcp.length > 0;
+  const globalMcpPath = (activeGlobalMcp[0] ?? globalMcpEntries[0])?.path ?? null;
+  // A disabled user-level entry still holds the `scout` name, so it counts.
+  const duplicateMcp = pluginHasMcp && globalMcpEntries.length > 0;
+  const legacyPluginDirs = findLegacyPluginDirs(home);
+  const scoutEvergreen = isEvergreenScoutVersion(scoutVersion);
 
   const checks = [
     {
@@ -376,9 +442,12 @@ export function runDoctor(options = {}) {
     {
       name: "scout",
       ok: Boolean(scoutBin),
-      detail: scoutBin
-        ? `${scoutBin}${scoutVersion ? ` (${scoutVersion})` : ""}`
-        : "scout CLI not found on PATH. Install with: bun add -g @openscout/scout && scout setup",
+      warn: Boolean(scoutBin) && !scoutEvergreen,
+      detail: !scoutBin
+        ? "scout CLI not found on PATH. Install with: bun add -g @openscout/scout && scout setup"
+        : scoutEvergreen
+          ? `${scoutBin} (${scoutVersion}) — evergreen MCP bridge, scout version --drift and scout deliver available`
+          : `${scoutBin} (${scoutVersion ?? "unknown version"}) — run scout update for 0.11.3+ (evergreen MCP bridge, scout version --drift, scout deliver)`,
     },
     {
       name: "bun",
@@ -390,20 +459,25 @@ export function runDoctor(options = {}) {
     {
       name: "plugin",
       ok: pluginInstalled,
-      detail: pluginInstalled
-        ? `Installed at ${pluginDir}`
-        : `Not installed at ${pluginDir}. Run: agy plugin install https://github.com/openscout-app/antigravity-scout/tree/main/plugins/scout`,
+      warn: pluginInstalled && legacyPluginDirs.length > 0,
+      detail: !pluginInstalled
+        ? `Not installed at ${pluginDir}. Run: scout setup antigravity --plugin`
+        : legacyPluginDirs.length > 0
+          ? `Installed at ${pluginDir}. Remove the retired ${LEGACY_PLUGIN_NAME} plugin at ${legacyPluginDirs.join(", ")} and keep only scout.`
+          : `Installed at ${pluginDir}`,
     },
     {
       name: "mcp",
       ok: (globalHasMcp || pluginHasMcp) && !duplicateMcp,
       detail: duplicateMcp
-        ? `Duplicate scout MCP entry in both ${getGlobalMcpConfigPath(home)} and ${join(pluginDir, "mcp_config.json")}. Remove one.`
+        ? `Duplicate scout MCP entry in both ${globalMcpPath} and ${join(pluginDir, "mcp_config.json")}. Re-run this installer to drop the plugin copy, or remove one.`
         : globalHasMcp
-          ? `Configured in global ${getGlobalMcpConfigPath(home)}`
+          ? `Configured in global ${globalMcpPath}`
           : pluginHasMcp
             ? `Configured in plugin ${join(pluginDir, "mcp_config.json")}`
-            : "No scout MCP configuration found. Re-run installer or scout mcp install --host antigravity.",
+            : globalMcpEntries.length > 0
+              ? `The Scout MCP entry in ${globalMcpPath} is disabled. Enable it, or remove it and re-run this installer.`
+              : "No scout MCP configuration found. Re-run this installer or run scout setup antigravity.",
     },
   ];
 
@@ -415,8 +489,8 @@ export function runDoctor(options = {}) {
 
 function renderHelp() {
   return [
-    "Usage: node scripts/install.mjs [--global | --project <path>] [--keep-plugin-mcp] [--dry-run]",
-    "       node scripts/install.mjs --doctor",
+    "Usage: node scripts/install.mjs [--global | --project <path>] [--keep-plugin-mcp] [--dry-run] [--json]",
+    "       node scripts/install.mjs --doctor [--json]",
     "",
     "Install the OpenScout plugin into Google Antigravity and verify ACP + MCP readiness.",
     "",
@@ -425,12 +499,17 @@ function renderHelp() {
     "  node scripts/install.mjs --project .",
     "  node scripts/install.mjs --global --dry-run",
     "  node scripts/install.mjs --doctor",
+    "  node scripts/install.mjs --doctor --json",
+    "",
+    "Scout itself can install the same plugin: scout setup antigravity --plugin.",
+    "After a Scout upgrade, scout version --drift lists stale surfaces and",
+    "scout deliver previews the safe updates (nothing changes without --apply).",
   ].join("\n");
 }
 
 function printDoctorReport(report) {
   for (const check of report.checks) {
-    const badge = check.ok ? "[ok]" : "[!] ";
+    const badge = !check.ok ? "[!] " : check.warn ? "[~] " : "[ok]";
     console.log(`${badge} ${check.name.padEnd(8)} ${check.detail}`);
   }
 }
@@ -445,7 +524,11 @@ function main() {
 
   if (options.doctor) {
     const report = runDoctor();
-    printDoctorReport(report);
+    if (options.json) {
+      console.log(formatJson(report).trimEnd());
+    } else {
+      printDoctorReport(report);
+    }
     if (!report.ok) {
       process.exitCode = 1;
     }
@@ -453,6 +536,11 @@ function main() {
   }
 
   const result = installAntigravityScout(options);
+  if (options.json) {
+    const report = options.dryRun ? null : runDoctor();
+    console.log(formatJson({ ...result, doctor: report }).trimEnd());
+    return;
+  }
   console.log(result.detail);
 
   if (options.dryRun) {
@@ -474,6 +562,9 @@ function main() {
   for (const rule of RECOMMENDED_ALLOW_RULES) {
     console.log(`  ${rule}`);
   }
+
+  console.log("");
+  console.log("After a Scout upgrade: scout version --drift lists stale surfaces; scout deliver previews the updates.");
 }
 
 const invokedPath = process.argv[1] ? pathToFileURL(resolve(process.argv[1])).href : "";

@@ -6,8 +6,10 @@ import test from "node:test";
 
 import {
   DEFAULT_PLUGIN_SOURCE,
+  findGlobalScoutMcpEntries,
   installAntigravityScout,
   isAcpVersionSupported,
+  isEvergreenScoutVersion,
   parseArgs,
   parseSemver,
   runDoctor,
@@ -31,6 +33,7 @@ test("parseArgs parses global, project, doctor, dry-run, and keep-plugin-mcp fla
   assert.deepEqual(parseArgs([]), {
     dryRun: false,
     doctor: false,
+    json: false,
     keepPluginMcp: false,
     scope: "global",
     projectPath: null,
@@ -39,6 +42,7 @@ test("parseArgs parses global, project, doctor, dry-run, and keep-plugin-mcp fla
   assert.deepEqual(parseArgs(["--project", "/tmp/demo", "--dry-run", "--keep-plugin-mcp"]), {
     dryRun: true,
     doctor: false,
+    json: false,
     keepPluginMcp: true,
     scope: "project",
     projectPath: "/tmp/demo",
@@ -47,10 +51,13 @@ test("parseArgs parses global, project, doctor, dry-run, and keep-plugin-mcp fla
   assert.deepEqual(parseArgs(["--doctor"]), {
     dryRun: false,
     doctor: true,
+    json: false,
     keepPluginMcp: false,
     scope: "global",
     projectPath: null,
   });
+
+  assert.equal(parseArgs(["--doctor", "--json"]).json, true);
 });
 
 test("global install copies plugin files and writes mcp_config.json when global config has no scout entry", () => {
@@ -178,4 +185,95 @@ test("runDoctor reports healthy ACP setup and flags duplicate MCP entries", () =
   } finally {
     rmSync(home, { recursive: true, force: true });
   }
+});
+
+test("the shipped mcp_config.json stays a plain `scout mcp` stdio entry that Scout setup recognises", () => {
+  // `scout setup antigravity` skips its own MCP registration only when the
+  // plugin entry is `scout mcp` with at most --profile, --context-root or
+  // --notifications. A wrapper script or extra flags would register Scout twice.
+  const shipped = JSON.parse(readFileSync(join(DEFAULT_PLUGIN_SOURCE, "mcp_config.json"), "utf8"));
+  assert.deepEqual(Object.keys(shipped.mcpServers), ["scout"]);
+  assert.deepEqual(shipped.mcpServers.scout, { command: "scout", args: ["mcp"] });
+});
+
+test("a Scout MCP entry in any Antigravity user config folder suppresses the plugin copy", () => {
+  for (const [dir, name] of [["antigravity-cli", "scout"], ["antigravity", "scout"], ["config", "scout-local"]]) {
+    const home = makeTempDir("agy-scout-folders-");
+    try {
+      const configDir = join(home, ".gemini", dir);
+      mkdirSync(configDir, { recursive: true });
+      writeFileSync(
+        join(configDir, "mcp_config.json"),
+        JSON.stringify({ mcpServers: { [name]: { command: "scout", args: ["mcp"] } } }),
+      );
+
+      assert.deepEqual(findGlobalScoutMcpEntries(home), [
+        { name, path: join(configDir, "mcp_config.json"), disabled: false },
+      ]);
+
+      const result = installAntigravityScout({
+        home,
+        sourceDir: DEFAULT_PLUGIN_SOURCE,
+        launch: { command: "scout", args: ["mcp"] },
+      });
+      assert.equal(result.writePluginMcp, false);
+      assert.equal(result.globalMcpPath, join(configDir, "mcp_config.json"));
+      assert.equal(existsSync(join(result.targetDir, "mcp_config.json")), false);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  }
+});
+
+test("runDoctor fails on a disabled user-level entry and warns about old Scout and the retired plugin", () => {
+  const home = makeTempDir("agy-scout-doctor-warn-");
+  const resolveBin = (names) => `/usr/local/bin/${names[0]}`;
+  const versions = (scout) => (bin) => {
+    if (bin.endsWith("/agy")) return "agy 1.6.3";
+    if (bin.endsWith("/bun")) return "1.4.4";
+    return scout;
+  };
+  try {
+    const configDir = join(home, ".gemini", "config");
+    mkdirSync(configDir, { recursive: true });
+    writeFileSync(
+      join(configDir, "mcp_config.json"),
+      JSON.stringify({ mcpServers: { scout: { command: "scout", args: ["mcp"], disabled: true } } }),
+    );
+    installAntigravityScout({
+      home,
+      sourceDir: DEFAULT_PLUGIN_SOURCE,
+      launch: { command: "scout", args: ["mcp"] },
+    });
+
+    const disabled = runDoctor({ home, resolveBin, readVersion: versions("0.11.3") });
+    const mcp = disabled.checks.find((entry) => entry.name === "mcp");
+    assert.equal(mcp.ok, false);
+    assert.match(mcp.detail, /is disabled/);
+    assert.equal(disabled.checks.find((entry) => entry.name === "scout").warn, false);
+
+    writeFileSync(
+      join(configDir, "mcp_config.json"),
+      JSON.stringify({ mcpServers: { scout: { command: "scout", args: ["mcp"] } } }),
+    );
+    mkdirSync(join(configDir, "plugins", "scout-antigravity"), { recursive: true });
+
+    const warned = runDoctor({ home, resolveBin, readVersion: versions("0.11.2") });
+    assert.equal(warned.ok, true);
+    const scout = warned.checks.find((entry) => entry.name === "scout");
+    assert.equal(scout.warn, true);
+    assert.match(scout.detail, /scout update/);
+    const plugin = warned.checks.find((entry) => entry.name === "plugin");
+    assert.equal(plugin.warn, true);
+    assert.match(plugin.detail, /scout-antigravity/);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("isEvergreenScoutVersion starts at Scout 0.11.3", () => {
+  assert.equal(isEvergreenScoutVersion("0.11.3"), true);
+  assert.equal(isEvergreenScoutVersion("scout 0.12.0"), true);
+  assert.equal(isEvergreenScoutVersion("0.11.2"), false);
+  assert.equal(isEvergreenScoutVersion(null), false);
 });
