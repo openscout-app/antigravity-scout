@@ -2,6 +2,8 @@
 
 Bundles Scout's always-on ACP and `/swarm` rules, the `scout` coordination skill, the `/board` and `swarm-board` task-board skills, the `/show` publishing skill, the `scout-liaison` subagent, and the thin `scout mcp` launcher into one Antigravity plugin (`~/.gemini/config/plugins/scout/`).
 
+Scout also indexes and searches native harness sessions across harnesses and hosts: ask "where did we have that conversation?" and the agent uses `scout search query "..."`, `session_radar` and `session_peek` (`scout radar --all-hosts`), or `scout locate "<clues>"`.
+
 ## Quick Start
 
 1. Make sure Scout is set up locally:

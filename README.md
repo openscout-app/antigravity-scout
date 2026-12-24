@@ -29,6 +29,18 @@ Antigravity (agy 1.5.1+)
         └── Remote mesh hosts (--on <host> --project <path>)
 ```
 
+## Find past work
+
+Scout is more than cross-agent `ask`. It indexes and searches native harness sessions across harnesses and hosts, so Antigravity can answer "where did we have that conversation?", "where's my stuff?" and "what was going on with X?".
+
+```text
+Search past sessions through Scout for where we decided the billing migration.
+```
+
+- `scout search index --days 7`, then `scout search query "billing migration"`: indexed session history (Claude Code, Codex, Antigravity, Kimi). Add `--harness <id>`, or `--on <host>` for another host's index.
+- `scout radar --all-hosts --query "billing"` (MCP `session_radar`, then `session_peek`): live and recent sessions from every observed harness, read without interrupting them.
+- `scout locate "<clues>"` (MCP `search`): the agent, session or host to continue with.
+
 ## Install
 
 ### Paste into Antigravity (fastest)
