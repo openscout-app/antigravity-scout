@@ -5,7 +5,7 @@ description: >
   sessions, reach the operator, publish visual progress with show, or continue a
   flight — including from Antigravity /swarm sessions and subagents. Load this
   skill whenever the user wants to message or ask another agent (such as the
-  Opus, Fable, Kimi, or Grok launch profiles), ping or question the operator, find prior
+  Opus, Fable, Kimi, Grok, or DeepSeek launch profiles), ping or question the operator, find prior
   Codex/Claude/Kimi/Antigravity session work, hand off or fan out work, continue
   a Scout flight/ref/session, route by project, harness, or machine, or put an
   agent on another machine ("on <host>"). Prefer connected Scout MCP tools in
@@ -30,6 +30,8 @@ For a history search, try “Search past harness sessions through Scout for rece
 - `scout help --detail`: every command with examples. `scout <command> --help` gives exact flags.
 - MCP tool schemas, when Scout MCP is connected (check deferred tools too). Prefer MCP in top-level sessions; use the `scout` CLI inside Antigravity `/swarm` workers or when MCP is unavailable.
 - `scout status` shows this project, runtime health, who's around and blocked work. `scout doctor` is for when something's broken. `scout runtimes` shows which harnesses and models are ready.
+- `scout version --drift` lists Scout surfaces running an older build than the CLI (runtime, shared MCP server, stdio MCP clients, web, app, plugins). `scout deliver` previews the updates; only `--apply` changes anything.
+- Self-setup (MCP, skills, hooks, this plugin): `scout setup antigravity --dry-run --json` or `scout setup antigravity --plugin`.
 - https://openscout.app/agents.md: the product model (addressing, lifecycle, mesh).
 - In an openscout checkout: `docs/agent/scout-comms.agent.md` (routing and replies),
   `docs/session-search.md`, `docs/agent/scout-chat.agent.md`.
@@ -40,8 +42,9 @@ For a history search, try “Search past harness sessions through Scout for rece
 - **Top-level sessions & coordinator**: Use connected Scout MCP tools (`ask`, `wait` with `timeoutSeconds: 90`, `flight_get`, `agent_search`, `host_list`, `show`, `whoami`, `reply`) or the `scout` CLI.
 - **`/swarm` workers (`swarm{action: "add"}`)**: Antigravity `/swarm` workers run with an empty MCP allowlist (`call_mcp_tool` is unavailable). Inside a `/swarm` worker, run the `scout` CLI directly (`scout ask ...`, `scout wait ...`, `scout show ...`, `scout hosts`, `scout who`, `scout search ...`), or have the `/swarm` coordinator dispatch MCP `ask` calls and post the flight receipt + verbatim reply onto the swarm board.
 - **Zero-stop command shapes**: Always start CLI invocations directly with `scout <subcommand>` and literal flags (`--project /abs/path`, `--prompt-file /abs/path/brief.md`). Never wrap `scout` in `cd &&`, `env`, `timeout`, `$(...)`, or `$VAR` expansions so the `command(scout)` permission grant auto-approves with zero stops.
-- **Pairing with other harnesses**: Combine native `/swarm` model pins with Scout flights to other harnesses and models (e.g., `scout ask --project <path> --harness codex --model <model>`, `--harness antigravity`, or `--profile fable|kimi|grok|opus`, `--role <slot>`, `--on <host>`).
+- **Pairing with other harnesses**: Combine native `/swarm` model pins with Scout flights to other harnesses and models (e.g., `scout ask --project <path> --harness codex --model <model>`, `--harness antigravity`, or `--profile fable|kimi|grok|opus|deepseek`, `--role <slot>`, `--on <host>`). A runtime literal is `<harness>[/<model>[/<effort>]]`; OpenCode and Pi models keep their provider prefix (`--runtime opencode/opencode-go/deepseek-v4.1-flash`), and `deepseek` takes no effort.
 - **First-time check**: Run `scout status` and `scout runtimes` to confirm the local runtime is up and `antigravity` is ready over ACP.
+- **One MCP server, kept current**: Scout MCP is registered once, by this plugin or by a user-level entry. On Scout `0.11.3`+ the `scout mcp` child reconnects when Scout's shared MCP server restarts after an upgrade and announces a new tool list; re-read the tools rather than asking for a reload.
 
 ## Report Scout issues
 
@@ -101,7 +104,7 @@ reply. Reuse request IDs after uncertain receipts.
 **Route by what you know; never invent names.** Project + harness
 (`--project ../web-app --harness codex`) beats discovering an agent. An agent
 card starts a fresh session. To continue an exact harness session, use only
-`session:<id>` or MCP `targetSessionId`. Follow up on unfinished work with its returned `--ref`; use `--continue` after it finishes. `Fable`, `Kimi`, `Grok`, and `Opus` are launch profiles
+`session:<id>` or MCP `targetSessionId`. Follow up on unfinished work with its returned `--ref`; use `--continue` after it finishes. `Fable`, `Kimi`, `Grok`, `Opus`, and `DeepSeek` are launch profiles
 (`--profile fable`); `--to Fable` would look for an agent
 instead.
 

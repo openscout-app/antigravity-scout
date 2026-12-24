@@ -14,7 +14,7 @@ Scout drives Antigravity programmatically over the Agent Client Protocol (`agy a
 
 - **Pair native `/swarm` workers with Scout specialists**:
   - Use native `/swarm` `model` pins for models inside Antigravity's pool.
-  - Reach other harnesses, models, and launch profiles through Scout: a harness and model (`--harness codex --model <model>`, `--harness claude`, `--harness antigravity`, or MCP `harness` and `model`), Scout's launch profiles (`--profile fable|kimi|grok|opus`), crew slots (`--role <slot>`), and remote mesh hosts (`--on <host> --project <path-on-host>`). `scout runtimes` lists what is ready.
+  - Reach other harnesses, models, and launch profiles through Scout: a harness and model (`--harness codex --model <model>`, `--harness claude`, `--harness antigravity`, or MCP `harness` and `model`), Scout's launch profiles (`--profile fable|kimi|grok|opus|deepseek`), a runtime literal (`--runtime <harness>[/<model>[/<effort>]]`; OpenCode and Pi models keep their provider, as in `opencode/opencode-go/deepseek-v4.1-flash`), crew slots (`--role <slot>`), and remote mesh hosts (`--on <host> --project <path-on-host>`). `scout runtimes` lists what is ready.
 - **Reviews & second opinions**: When asked for a product, design, or architecture review in `/swarm`, run independent reviewers in parallel (such as a native `/swarm` worker plus a Scout flight to another harness) and route their verbatim outputs to a dedicated synthesizer worker rather than flattening their disagreements.
 - **How `/swarm` workers talk to Scout**:
   - Antigravity `/swarm` workers (`swarm{action: "add"}`) do not mount MCP servers (`call_mcp_tool` is unavailable inside `/swarm` workers).
@@ -38,6 +38,12 @@ To keep every `scout` CLI call zero-prompt and zero-stop:
 
 - **Canonical Swarm URL (`links.swarm`)**: Multi-agent asks and `vercel_board_plan` receipts carry `links.swarm` (`/swarms/<id>`). Share that single URL when handing the operator a live view of an envelope, joined flights, or a `/swarm` run.
 - **Interactive Board MCP App (`/board`)**: Scout serves the first-party Board MCP App directly from `scout mcp --profile board` (`ui://vb/board`, `show_board_inline`, `view_board`, `vb_task_*`). Load the `board` or `swarm-board` skill when planning dependency-gated task DAGs or inspecting a board inline.
+
+## Scout Versions & the MCP Connection
+
+- **One `scout` MCP server.** The plugin's `mcp_config.json` or a user-level entry serves `scout mcp`, never both. Do not add a second Scout server; `scout setup antigravity --dry-run --json` shows what is registered.
+- **Evergreen bridge (Scout `0.11.3`+).** This session's `scout mcp` child reconnects on its own when Scout's shared MCP server restarts after an upgrade and then announces a new tool list. Re-read the tool list instead of asking the operator to reload Antigravity.
+- **Suspected version mismatch** (an unknown tool or flag, or an error tagged `scout_version`): run `scout version --drift` and report what it lists. `scout deliver` previews the fix and changes nothing. `scout deliver --apply` restarts local Scout services, so run it only when the operator asks.
 
 ## Report Scout issues
 

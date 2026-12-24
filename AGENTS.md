@@ -24,7 +24,7 @@ Scout's always-on ACP and `/swarm` rules, the `scout` coordination skill, the
 | `plugins/scout/agents/scout-liaison.md` | Dedicated Scout liaison subagent |
 | `plugins/scout/mcp_config.json` | Starts `scout mcp` |
 | `plugins/scout/scripts/run-scout-mcp.sh` | Resolves `scout` and workspace cwd |
-| `scripts/install.mjs` | Global/project installer, MCP deduplication, and `--doctor` checks |
+| `scripts/install.mjs` | Global/project installer, MCP deduplication, and `--doctor` checks (`--json` for agents) |
 | `scripts/install.test.mjs` | Installer and doctor unit tests |
 | `docs/index.html` | GitHub Pages landing page |
 | `docs/listener.md` | Antigravity ACP transport summary and listener design notes |
@@ -35,7 +35,16 @@ Scout's always-on ACP and `/swarm` rules, the `scout` coordination skill, the
   `displayName`, `version`, `description`, `logo`, `suggestedPrompts`, `author`,
   `homepage`, `repository`, `disabled`).
 - The skill and rules name only tools, flags, and shipped launch profiles
-  (`opus`, `fable`, `kimi`, `grok`) that `scout` and `scout mcp` serve.
+  (`opus`, `fable`, `kimi`, `grok`, `deepseek`) that `scout` and `scout mcp`
+  serve. Check a new one against `scout <command> --help` first.
+- Scout MCP is registered once. `plugins/scout/mcp_config.json` stays a plain
+  `scout mcp` stdio entry with no wrapper script: that is the shape
+  `scout setup antigravity --plugin` recognises before it skips its own
+  registration, and the shape that bridges to the shared MCP server on Scout
+  `0.11.3`+. `scripts/install.mjs` drops the plugin copy when a user-level
+  entry exists. A test in `scripts/install.test.mjs` holds the shape.
+- Version drift and upgrades belong to core: point at `scout version --drift`
+  and `scout deliver` instead of adding update logic here.
 - Scout is for high-trust local developer use. Do not claim enterprise,
   compliance, or multi-tenant readiness.
 - This repository is public. Do not commit local paths, host names, private
@@ -51,7 +60,7 @@ Before opening a pull request:
 
 ## Commits and pull requests
 
-- Commit subjects are plain sentences. No AI co-author trailers or
-  "Generated with" lines.
+- Commit subjects are plain sentences, without gitmoji: `Warn when Scout MCP is registered twice`.
+- No AI co-author trailers or "Generated with" lines.
 - Push a branch to `openscout-app/antigravity-scout` and open a pull request
   into `main`.
