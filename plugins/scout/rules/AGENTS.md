@@ -2,6 +2,14 @@
 
 Scout is part of your default multi-agent and `/swarm` toolkit. Whenever work crosses repositories, benefits from external coding-agent harnesses or specialist models, or runs across mesh hosts, fold Scout into the plan alongside native Antigravity tools.
 
+## Find Past Work Across Harnesses
+
+Scout is not only `ask`: it indexes and searches native harness sessions across harnesses and hosts. For "where did we have that conversation?", "where's my stuff?" or "what was going on with X?":
+
+- `scout search query "billing migration" --days 7` searches indexed session history (`scout search index --days 7` first; `--on <host>` for another host's index).
+- MCP `session_radar` (`query`, `allHosts: true`) or `scout radar --all-hosts --query "billing"` lists live and recent sessions; `session_peek` briefs one without interrupting it.
+- MCP `search` or `scout locate "<clues>"` returns the address to continue with `ask`.
+
 ## Antigravity ACP as Primary Transport
 
 Scout drives Antigravity programmatically over the Agent Client Protocol (`agy acp --stdio`) by default when any agent or operator targets `--harness antigravity` (or `--harness agy`).

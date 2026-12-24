@@ -23,6 +23,14 @@ Scout is the local runtime that lets agents ask each other for work, share visua
 progress, and reach the operator. This skill holds only the judgment calls;
 syntax lives in the places below.
 
+## Find past work ("where's my stuff?")
+
+Scout is not only `ask`. It also indexes and searches native harness sessions across harnesses and hosts. Use it for "where did we have that conversation?", "where's my stuff?" and "what was going on with X?".
+
+- **Past conversations:** `scout search query "billing migration" --days 7` (narrow with `--harness codex`; `--on <host>` searches another host's index). Indexing is explicit: run `scout search index --days 7` first; `scout search status` shows coverage (Claude Code, Codex, Antigravity, Kimi).
+- **Live and recent sessions, any observed harness:** MCP `session_radar` (`query`, `allHosts: true`) or `scout radar --all-hosts --query "billing"`, then `session_peek` for a brief of one session without interrupting it.
+- **Where to continue:** MCP `search` (live agents, hosts, sessions, rooms) or `scout locate "<clues>"`, then pass the returned address to `ask`.
+
 ## Where to look
 
 For a history search, try “Search past harness sessions through Scout for recent decisions in this repo.”
