@@ -8,7 +8,7 @@
     "name": "OpenScout",
     "url": "https://openscout.app"
   },
-  "homepage": "https://openscout.app",
+  "homepage": "https://openscout.app/agy",
   "repository": "https://github.com/openscout-app/antigravity-scout",
   "suggestedPrompts": [
     "Use Scout to ask another harness to review the current branch and return the receipt",
