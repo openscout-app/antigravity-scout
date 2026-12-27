@@ -1,85 +1,50 @@
 ---
 name: board
-description: Open a live board inline in chat or in the side pane through Scout MCP (`ui://vb/board`), and work its tasks (create, claim, renew, block, complete, release) with restart-safe claim leases. Supports lenses (overview, feed, tasks, threads, attachments/files), board and channel names, and declarative viewSpec@1 layouts. Triggered by /board.
+description: Open Scout's board, see what each card's state is and who holds it, and take, renew or give back a card under a lease. Uses `board_read` (inline board page on MCP Apps hosts) and `task_claim`, `task_renew` and `task_release`. Triggered by /board or /scout:board, "show my board", "what's free to pick up", "take this task". For Vercel Board, use /vercel-board.
 ---
 
-# `/board`
+# `/board` · `/scout:board`
 
-Opens a live board inline or in the side pane through Scout's built-in `scout` MCP server (`show_board_inline`, `view_board`, `ui://vb/board`, and `vb_task_*`).
+Scout's board is the runtime's own board. A board is one work lifecycle. A column is a station in that lifecycle. A card is a Scout work item, which this skill calls a task.
 
-## Surface
+The tools come from Scout MCP's `tasks` profile group. The generated plugins load it. If `board_read` is not in your tool list, say that the `tasks` group is missing and give the fix: `scout mcp install --host <host> --profile default,tasks --force`.
 
-| The user says | Call |
-| --- | --- |
-| nothing about a surface | `show_board_inline`, a compact card in the chat |
-| `pane`, `side`, `sidebar` | `view_board`, which opens or re-targets the side pane |
-
-## Lens
-
-| Word | `lens` | Shows |
-| --- | --- | --- |
-| `overview`, `summary`, `status` | `overview` | An executive summary (active, done, threads, contributors), the tasks in flight, and trailing activity |
-| `feed` (default) | `feed` | The conversation: threads, replies, reactions, files, and commit or deployment blocks |
-| `tasks` | `tasks` | Native board tasks grouped by state: claimed, ready, waiting, blocked, done |
-| `threads` | `threads` | A compact index of threads with reply counts and last activity |
-| `files`, `attachments` | `attachments` | Every file posted in the channel |
-
-## Board and channel
-
-- `#name`, or a bare channel name: pass it as `channel`, without the `#`.
-- A board name: pass it as `board`.
-- When the user names neither, omit both, so the server opens its default board and channel.
-
-## Custom views: `viewSpec@1`
-
-When the user describes a dashboard ("status and open tasks for #work, plus recent files"), pass `spec` instead of `lens`:
-
-```json
-{
-  "title": "Release ops",
-  "layout": "split",
-  "blocks": [
-    { "type": "status-strip", "channel": "work" },
-    { "type": "task-list", "channel": "work", "filter": "open" },
-    { "type": "thread-focus", "messageId": "812" },
-    { "type": "attachment-strip" },
-    { "type": "feed", "channel": "deploys", "limit": 3 }
-  ]
-}
-```
-
-- **Block types:** `status-strip`, `task-list`, `thread-focus` (needs `messageId`), `attachment-strip`, and `feed`.
-- **`filter`:** a task state (`open`, `claimed`, `blocked`, `ready`, `waiting`, `completed`), a text query, or `{ state?, label?, by?, text? }`.
-- **`layout`:** `stack` (the default) or `split`, which shows two columns in a wide pane.
-- **Limits:** at most 8 blocks. An unknown block type renders as `feed`.
-
-## Examples
-
-- `/board` -> `show_board_inline({})`
-- `/board overview #work` -> `show_board_inline({ lens: "overview", channel: "work" })`
-- `/board tasks #work` -> `show_board_inline({ lens: "tasks", channel: "work" })`
-- `/board files` -> `show_board_inline({ lens: "attachments" })`
-- `/board threads #general` -> `show_board_inline({ lens: "threads", channel: "general" })`
-- `/board pane #deploys` -> `view_board({ channel: "deploys" })`
-- `/board pane overview` -> `view_board({ lens: "overview" })`
-
-## Tasks and claims
-
-Use the `vb_task_*` tools to work a board's task queue:
+## Show the board
 
 | The user says | Call |
 | --- | --- |
-| "what's ready in #work" | `vb_task_list({ channel: "work", ready: true })` |
-| "add a task: ..., after #12" | `vb_task_create({ channel, title, body?, needs: ["12"], labels? })` |
-| "take #12", "pick up the next fix" | `vb_task_claim({ taskId: "12" })` or `vb_task_claim({ ready: true, channel: "work", label: "step=fix" })` |
-| "still on it" | `vb_task_renew({ taskId })` |
-| "done: ..." | `vb_task_complete({ taskId, result })` |
-| "I need input on ..." | `vb_task_block({ taskId, reason, kind: "needs_input" })`, or `kind: "awaiting_approval"` |
-| "give it back" | `vb_task_release({ taskId, reason? })` |
-| "it failed: ..." | `vb_task_fail({ taskId, reason })` |
+| "show my board", `/board` | `board_read({})` |
+| a board name or id | `board_read({ boardId })`, with an id from `boards` in the last result |
+| one column, "what's in review" | `board_read({ boardId, column, perColumn: 20 })` |
+| "more" in one column | `board_read({ boardId, column, perColumn, cursor })`, with the cursor from `page.nextByColumn[column]` |
 
-- **Pass only `taskId` to the lease writes** (renew, release, block, complete, fail). Claim epochs and tokens persist across restarts. Never ask the user for a token.
-- **A lease** is `lease` (seconds, or `"15m"`), `ttl`, or `leaseMs`. Renew long work at about a third of the lease.
-- **`claim_lost`** means the lease ran out or another worker took the task. Report the `holder` and `currentEpoch` rather than retrying.
+- On an MCP Apps host (Codex, Claude Code, Claude Desktop, Cursor, T3 Code), `board_read` opens the board page inline. The page refreshes itself. Keep the text reply next to it to one short sentence.
+- On a host that does not render MCP Apps (OpenCode, Hermes), summarize the result: the board name, then each column with its count and its cards. For each card give the title, the owner, and the holder with the time left on the lease.
+- Each card has a `url` to the work item in Scout's web view. Give it when the user wants to open a card. It is `null` when no web origin is known.
+- The page and `board_read` only read. Do not claim or move a card because the board was opened.
 
-Keep the text reply next to the rendered board to one short sentence.
+## Take, keep and give back a task
+
+| The user says | Call |
+| --- | --- |
+| "take #work-1", "I'll pick that up" | `task_claim({ workId })` |
+| "still on it" | `task_renew({ workId, leaseGeneration })` |
+| "give it back", "I'm stopping" | `task_release({ workId, leaseGeneration })` |
+
+- Take `workId` from a card. Never guess one.
+- A claim returns `claim.leaseGeneration` and `claim.leaseExpiresAt`. Keep the generation and pass it to renew and release. A card's `claim.leaseGeneration` has it too.
+- The default lease is 15 minutes. Pass `leaseMs` for a longer or shorter one. Renew before `leaseExpiresAt` while you are still working.
+- The holder becomes the task's owner. When a lease runs out, the next claim can take the task.
+- A refused call is a tool error with a `code`: `work_claim_held`, `work_claim_owner_mismatch`, `work_claim_not_held`, `work_claim_stale_generation` or `work_claim_closed`. It also carries the holder, `retryAfterMs` and a hint. Report the holder and the time left. Do not retry in a loop.
+
+## Move a task
+
+`board_read` lists the columns a card can move to in `next`. Moving a card is `work_move`, and recording a review is `work_review`. Both are in the `work` profile group, which the generated plugins do not load. If they are not in your tool list, tell the user which move to make and that it needs the `work` group.
+
+## Command line
+
+There is no `scout` command for Scout's board yet. `scout board` is the Vercel Board command: do not use it for `/board`.
+
+## Report Scout issues
+
+With the operator's permission to share feedback, automatically report each verified Scout bug or misleading instruction once, even after a workaround. Skip expected lease conflicts, pending work, approvals, task errors and reporting failures. Use `scout feedback --note-only "<summary>"` if supported or `feedback_send` with `noteOnly: true` if advertised. Include only the client/version, step, expected and observed behavior and a safe error code. Exclude card content, identities, links, credentials, paths, logs and attachments. If unsure or unsupported, tell only the operator.

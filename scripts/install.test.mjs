@@ -82,6 +82,12 @@ test("global install copies plugin files and writes mcp_config.json when global 
         scout: {
           command: "/usr/local/bin/scout",
           args: ["mcp"],
+          env: {
+            OPENSCOUT_MCP_PROFILE: "default,chat,routing,operator,apps,tasks",
+          },
+        },
+        "scout-chat-hosted": {
+          url: "https://chat.openscout.app/mcp",
         },
       },
     });
@@ -187,13 +193,22 @@ test("runDoctor reports healthy ACP setup and flags duplicate MCP entries", () =
   }
 });
 
-test("the shipped mcp_config.json stays a plain `scout mcp` stdio entry that Scout setup recognises", () => {
-  // `scout setup antigravity` skips its own MCP registration only when the
-  // plugin entry is `scout mcp` with at most --profile, --context-root or
-  // --notifications. A wrapper script or extra flags would register Scout twice.
+test("the shipped mcp_config.json stays a plain `scout mcp` stdio entry with UI profile and hosted chat", () => {
+  // `scout setup antigravity` skips its own MCP registration when the plugin
+  // entry is `scout mcp`, and OPENSCOUT_MCP_PROFILE requests the full UI MCP App
+  // profile on the multi-profile shared HTTP MCP server.
   const shipped = JSON.parse(readFileSync(join(DEFAULT_PLUGIN_SOURCE, "mcp_config.json"), "utf8"));
-  assert.deepEqual(Object.keys(shipped.mcpServers), ["scout"]);
-  assert.deepEqual(shipped.mcpServers.scout, { command: "scout", args: ["mcp"] });
+  assert.deepEqual(Object.keys(shipped.mcpServers), ["scout", "scout-chat-hosted"]);
+  assert.deepEqual(shipped.mcpServers.scout, {
+    command: "scout",
+    args: ["mcp"],
+    env: {
+      OPENSCOUT_MCP_PROFILE: "default,chat,routing,operator,apps,tasks",
+    },
+  });
+  assert.deepEqual(shipped.mcpServers["scout-chat-hosted"], {
+    url: "https://chat.openscout.app/mcp",
+  });
 });
 
 test("a Scout MCP entry in any Antigravity user config folder suppresses the plugin copy", () => {
