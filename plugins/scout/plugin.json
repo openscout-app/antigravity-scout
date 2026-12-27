@@ -2,18 +2,18 @@
   "name": "scout",
   "displayName": "Scout",
   "version": "0.3.0",
-  "description": "Coordinate with local and mesh coding agents over Scout, search past sessions across harnesses and hosts, run Antigravity over ACP by default, bring Scout launch profiles and other harnesses into /swarm sessions, inspect swarm task boards with /board, and publish work with /show.",
+  "description": "Coordinate with local and mesh coding agents over Scout, run Antigravity over ACP, bring external agents into /swarm with swarm-liaison, and publish work with /show.",
   "logo": "assets/logo.svg",
   "author": {
     "name": "OpenScout",
     "url": "https://openscout.app"
   },
   "homepage": "https://openscout.app/agy",
-  "repository": "https://github.com/openscout-app/antigravity-scout",
+  "repository": "https://github.com/openscout-app/scout",
   "license": "Apache-2.0",
   "suggestedPrompts": [
-    "Use Scout to ask another harness to review the current branch and return the receipt",
-    "Search past sessions through Scout for where we discussed this, across harnesses and hosts",
-    "Open the live swarm task board with /board and check active dependencies"
+    "Preview a Scout Swarm review panel across my configured Scout Crew roles",
+    "Show me Scout Radar across all my mesh hosts and peek any active sessions",
+    "Add Kimi to this /swarm as @sc-kimi via Scout"
   ]
 }

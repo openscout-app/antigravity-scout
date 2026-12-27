@@ -260,12 +260,21 @@ export function getPluginInstallDir(options = {}) {
   return join(home, ".gemini", "config", "plugins", "scout");
 }
 
+const DEFAULT_MCP_PROFILE = "default,chat,routing,operator,apps,tasks";
+const HOSTED_CHAT_MCP_URL = "https://chat.openscout.app/mcp";
+
 export function buildPluginMcpConfig(launch) {
   return {
     mcpServers: {
       scout: {
         command: launch.command,
         args: launch.args,
+        env: {
+          OPENSCOUT_MCP_PROFILE: DEFAULT_MCP_PROFILE,
+        },
+      },
+      "scout-chat-hosted": {
+        url: HOSTED_CHAT_MCP_URL,
       },
     },
   };
